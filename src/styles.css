@@ -1866,6 +1866,22 @@ input.unit {
 .modal input#dialog-text {
   width: 100%;
 }
+.dialog-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dialog-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.dialog-choice input {
+  margin-top: 3px;
+}
 .row-actions {
   display: flex;
   align-items: center;

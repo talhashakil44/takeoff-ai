@@ -3,7 +3,8 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useS
 import { diffProjects, type ActivityEvent } from './activity';
 import { AiAssembliesDialog } from './components/AiAssembliesDialog';
 import { AiSettingsDialog } from './components/AiSettingsDialog';
-import { askConfirm, askText, DialogHost, notify } from './components/Dialogs';
+import { askConfirm, askText, askTextChoice, DialogHost, notify } from './components/Dialogs';
+import { copyName, duplicateProjectData } from './duplicate';
 import { Icon, type IconName } from './components/Icons';
 import { Inspector, type InspectorTab } from './components/Inspector';
 import { Menu, Popover } from './components/Popover';
@@ -56,7 +57,7 @@ import { hasSheet, keepSheet, renderSheet as renderSheetBitmap } from './sheetBi
 import { get as idbGet, set as idbSet } from 'idb-keyval';
 import { buildGraph, definitionsOf, type DrawingGraph, type Link, type Place } from './graph/graph';
 import { entries, norm, type Entry } from './smart/index';
-import { defaultTypes, filesOf, newId, newProject, type SpecDoc, type Kind, type Measurement, type Project, type Pt, type Sheet, type TakeoffType, type Units } from './model';
+import { defaultTypes, newId, newProject, type SpecDoc, type Kind, type Measurement, type Project, type Pt, type Sheet, type TakeoffType, type Units } from './model';
 import { openPdf, type PDFDocumentProxy, type PDFPageProxy } from './pdf';
 import { measurementVars, primaryOf, primaryUnit, sheetRepeat, typeTotals, type TypeTotals } from './quantities';
 import { clearStarterTypes, deleteProject, listProjects, type ProjectSummary, loadActivity, loadCurrentProject, deletePdf, loadPdf, loadProjectById, loadStarterTypes, persistStorage, saveActivity, savePdf, saveProject, saveStarterTypes, setStorageHooks, getSyncMark, setSyncMark } from './storage';
@@ -79,7 +80,7 @@ import { linesIn, onSheet, readNumber, readTitle, relativeBox, type Box } from '
 import { SheetNumbersDialog, type SheetNumberRow } from './components/SheetNumbersDialog';
 import { SymbolCountDialog, type SymbolChoice } from './components/SymbolCountDialog';
 import { symbolBoxAt, visibleInk, type SymbolTally } from './fill/autoSymbols';
-import { formatQty, lengthUnit, toLength } from './units';
+import { formatQty, lengthUnit, toLength, typeInUnits, withUnitLabels } from './units';
 import { sheetsOf } from './automate/sheets';
 import { PALETTE, type SetAccess } from './automate/set';
 import { layerNames } from './layers';
@@ -302,9 +303,12 @@ export function App() {
 
   // Load the saved project, its PDFs and its activity log.
   /** Opens a project: its drawings, its history, a fresh undo stack. */
-  const openProjectState = useCallback(async (p: Project) => {
+  const openProjectState = useCallback(async (opening: Project) => {
     // The last project's activity, still waiting to be written, goes first.
     await flushActivityRef.current();
+    // Item units from the other system (a type made in an imperial project showing "ft" in a
+    // metric one) are relabelled to the project's units; quantities don't change.
+    const p = withUnitLabels(opening);
     const opened = new Map<string, PDFDocumentProxy>();
     for (const doc of p.docs) {
       const data = await loadPdf(doc.id);
@@ -1489,16 +1493,7 @@ export function App() {
       );
       if (!ok) return;
     }
-    const f = units === 'imperial' ? 1 / 0.3048 : 0.3048;
-    const conv = (v: number | undefined) => (v === undefined ? v : Math.round(v * f * 1000) / 1000);
-    commit(
-      (q) => ({
-        ...q,
-        units,
-        types: q.types.map((t) => ({ ...t, height: conv(t.height) ?? 0, width: conv(t.width), depth: conv(t.depth), thickness: conv(t.thickness) })),
-      }),
-      'Units',
-    );
+    commit((q) => ({ ...q, units, types: q.types.map((t) => typeInUnits(t, q.units, units)) }), 'Units');
     setToast({ text: `Project now in ${units}`, undo: true });
   }
 
@@ -1539,23 +1534,33 @@ export function App() {
   }
 
   /**
-   * A copy of the open project to change separately (a bid alternate, another option):
-   * its drawings are copied too, so deleting one project never takes the other's.
+   * A copy of the open project to change separately (a bid alternate, another option), named
+   * first, with or without its takeoffs. Its drawings are copied too, so deleting one project
+   * never takes the other's. The original is only read, never written.
    */
   async function duplicateProject() {
+    const p = projectRef.current!;
+    const answer = await askTextChoice('Duplicate this project', {
+      initial: copyName(p.name, new Set((await listProjects()).map((x) => x.name))),
+      hint: 'The copy’s name. You can rename it any time from Projects.',
+      choices: [
+        { value: 'with', label: 'With takeoffs', hint: 'Everything: drawings, scales, types and every takeoff.' },
+        { value: 'without', label: 'Without takeoffs', hint: 'Drawings, specs, scales and takeoff types, ready to measure again.' },
+      ],
+      confirmLabel: 'Duplicate',
+    });
+    if (!answer) return;
     setBusy('Duplicating the project…');
     try {
       await flush();
-      const p = projectRef.current!;
-      const names = new Set((await listProjects()).map((x) => x.name));
-      let name = `${p.name} (copy)`;
-      for (let n = 2; names.has(name); n++) name = `${p.name} (copy ${n})`;
-      const docIds = new Map(filesOf(p).map((d) => [d.id, newId()]));
+      const from = projectRef.current!;
+      const withTakeoffs = answer.choice !== 'without';
+      const { copy, pdfIds } = duplicateProjectData(from, { name: answer.text.trim() || copyName(from.name, new Set()), withTakeoffs });
       // Storage writes don't throw (they're made safe for private windows), so each copy is
       // read back: a full disk must not leave a copy with blank sheets.
       const written: string[] = [];
-      for (const [from, to] of docIds) {
-        const data = await loadPdf(from);
+      for (const [fromId, to] of pdfIds) {
+        const data = await loadPdf(fromId);
         if (!data) continue;
         await savePdf(to, data);
         if (!(await loadPdf(to))) {
@@ -1564,23 +1569,35 @@ export function App() {
         }
         written.push(to);
       }
-      const copy: Project = {
-        ...p,
-        id: newId(),
-        name,
-        docs: p.docs.map((d) => ({ ...d, id: docIds.get(d.id)! })),
-        ...(p.specs ? { specs: p.specs.map((d) => ({ ...d, id: docIds.get(d.id)!, ...(d.book ? { book: { ...d.book, docId: docIds.get(d.id)!, sections: d.book.sections.map((x) => ({ ...x, docId: docIds.get(d.id)! })) } } : {}) })) } : {}),
-        sheets: p.sheets.map((x) => ({ ...x, docId: docIds.get(x.docId) ?? x.docId })),
-      };
       await saveProject(copy);
-      await saveActivity(copy.id!, activityRef.current);
+      // The history goes with the takeoffs; a copy without them starts a history of its own.
+      await saveActivity(copy.id!, withTakeoffs ? activityRef.current : []);
       await openProjectState(copy);
-      setToast({ text: `Opened ${name}. The original is unchanged.`, undo: false });
+      setToast({ text: `Opened ${copy.name}${withTakeoffs ? '' : ', without takeoffs'}. The original is unchanged.`, undo: false });
     } catch (e) {
       setToast({ text: `Something went wrong: ${e instanceof Error ? e.message : String(e)}`, undo: false });
     } finally {
       setBusy(null);
     }
+  }
+
+  /** Renames a project, open or not; on the desktop app its folder follows the name. */
+  async function renameProject(id: string) {
+    const open = projectRef.current;
+    const target = id === open?.id ? open : await loadProjectById(id);
+    if (!target) return;
+    const name = (await askText('Rename project', { initial: target.name }))?.trim();
+    if (!name || name === target.name) return;
+    if (id === open?.id) commit((q) => ({ ...q, name }), 'Rename project');
+    else {
+      // Only the name changes: the stored project is read fresh and written back with it.
+      const fresh = await loadProjectById(id);
+      if (!fresh) return;
+      await saveProject({ ...fresh, name });
+      // Saving marks a project as the one to open next time: that stays the open one.
+      if (open) await saveProject(open);
+    }
+    setToast({ text: `Renamed to ${name}`, undo: id === open?.id });
   }
 
   async function removeProject(id: string) {
@@ -1731,7 +1748,9 @@ export function App() {
     return 'saved';
   }
 
-  const workbookName = () => `${projectRef.current!.name.replace(/[^\w\- ]+/g, '').trim() || 'takeoff'} - takeoff.xlsx`;
+  /** Named as the bid workbooks are: "<project> - Takeoff by Division <date>.xlsx". */
+  const workbookName = () =>
+    `${projectRef.current!.name.replace(/[^\w\- ]+/g, '').trim() || 'takeoff'} - Takeoff by Division ${new Date().toISOString().slice(0, 10)}.xlsx`;
 
   async function exportExcel() {
     setBusy('Building the Excel file…');
@@ -1758,13 +1777,19 @@ export function App() {
     }
     const p = projectRef.current!;
     const have = new Set(p.types.map((t) => t.name));
-    const types = from.types.filter((t) => !have.has(t.name)).map((t) => ({ ...t, id: newId(), items: t.items.map((it) => ({ ...it, id: newId() })) }));
+    // Heights, sizes and item units come across in this project's units.
+    const types = from.types
+      .filter((t) => !have.has(t.name))
+      .map((t) => typeInUnits({ ...t, id: newId(), items: t.items.map((it) => ({ ...it, id: newId() })) }, from.units, p.units));
     if (!types.length) {
       setToast({ text: `This project already has every type in ${from.name}.`, undo: false });
       return;
     }
     if (from.units !== p.units) {
-      const ok = await askConfirm(`${from.name} measures in ${from.units} units and this project in ${p.units}. Heights and formulas are copied as they are. Copy the types anyway?`, { confirmLabel: 'Copy types' });
+      const ok = await askConfirm(
+        `${from.name} measures in ${from.units} units and this project in ${p.units}. Heights, sizes and units convert to ${p.units}; numbers typed into material formulas (like a stud spacing) stay as they are, so check those. Copy the types?`,
+        { confirmLabel: 'Copy types' },
+      );
       if (!ok) return;
     }
     commit((q) => ({ ...q, types: [...q.types, ...types] }), 'Import types');
@@ -4046,6 +4071,7 @@ export function App() {
               void startNewProject(project.units);
             }}
             onDelete={(id) => void removeProject(id)}
+            onRename={renameProject}
             onDuplicate={() => {
               setPopover(null);
               void duplicateProject();

@@ -1,4 +1,4 @@
-import type { Units } from './model';
+import type { Project, Units } from './model';
 
 /** Metres covered by one PDF point on paper (1 pt = 1/72 in). */
 const PAPER_M_PER_PT = 0.0254 / 72;
@@ -159,3 +159,100 @@ export function equivalentScale(metersPerPoint: number, units: Units): string {
   return `≈ 1" = ${Math.round(ratio / 12)}'`;
 }
 
+
+/*
+ * Unit labels on assembly items. A formula works in the project's units (L in m or ft, A in
+ * m² or SF), so a label from the other system is simply wrong: a type made in an imperial
+ * project and used in a metric one would show "ft" and "SF" against metre quantities.
+ */
+const IMPERIAL_TO_METRIC: Record<string, string> = {
+  ft: 'm',
+  lf: 'm',
+  'lin ft': 'm',
+  sf: 'm²',
+  ft2: 'm²',
+  'ft²': 'm²',
+  'sq ft': 'm²',
+  sqft: 'm²',
+  cf: 'm³',
+  ft3: 'm³',
+  'ft³': 'm³',
+  cy: 'm³',
+  yd3: 'm³',
+  'yd³': 'm³',
+};
+const METRIC_TO_IMPERIAL: Record<string, string> = {
+  m: 'ft',
+  lm: 'ft',
+  'm²': 'SF',
+  m2: 'SF',
+  sm: 'SF',
+  'm³': 'CY',
+  m3: 'CY',
+};
+const isCubicYards = (u: string) => /^(cy|yd3|yd³)$/i.test(u.trim());
+
+/**
+ * An assembly item's unit label and formula in the given units. Lengths and areas only need
+ * their label: the formula's variables are already in project units. Cubic yards are cubic
+ * feet ÷ 27, so a CY formula ending in "/ 27" loses it in metric (m³ straight from m² × m),
+ * and a metric volume gains it in imperial.
+ */
+export function itemInUnits(item: { unit: string; formula: string }, units: Units): { unit: string; formula: string } {
+  const key = item.unit.trim().toLowerCase();
+  if (units === 'metric') {
+    const unit = IMPERIAL_TO_METRIC[key];
+    if (!unit) return item;
+    if (isCubicYards(item.unit)) {
+      // The one "/ 27" that turns cubic feet into yards ("A * T / 27 * 1.05", "(…) / 27").
+      const per = [...item.formula.matchAll(/\s*\/\s*27(?![\d.])/g)];
+      if (per.length !== 1) return item;
+      const formula = item.formula.replace(per[0][0], '').trim();
+      return { unit, formula: /^\((?:[^()]|\([^()]*\))*\)$/.test(formula) ? formula.slice(1, -1).trim() : formula };
+    }
+    return { unit, formula: item.formula };
+  }
+  const unit = METRIC_TO_IMPERIAL[key];
+  if (!unit) return item;
+  if (unit === 'CY') return { unit, formula: `(${item.formula.trim()}) / 27` };
+  return { unit, formula: item.formula };
+}
+
+/** A takeoff type's item labels (and volume formulas) set to the project's units. Its sizes are left alone. */
+export function typeItemsInUnits<T extends { items: { unit: string; formula: string }[] }>(type: T, units: Units): T {
+  let changed = false;
+  const items = type.items.map((it) => {
+    const next = itemInUnits(it, units);
+    if (next === it || (next.unit === it.unit && next.formula === it.formula)) return it;
+    changed = true;
+    return { ...it, ...next };
+  });
+  return changed ? { ...type, items } : type;
+}
+
+/** A takeoff type moved from one unit system to the other: heights and sizes converted, item labels too. */
+export function typeInUnits<T extends { height: number; width?: number; depth?: number; thickness?: number; items: { unit: string; formula: string }[] }>(
+  type: T,
+  from: Units,
+  to: Units,
+): T {
+  if (from === to) return typeItemsInUnits(type, to);
+  const f = to === 'imperial' ? 1 / M_PER_FT : M_PER_FT;
+  const conv = (v: number | undefined) => (v === undefined ? v : Math.round(v * f * 1000) / 1000);
+  return typeItemsInUnits({ ...type, height: conv(type.height) ?? 0, width: conv(type.width), depth: conv(type.depth), thickness: conv(type.thickness) }, to);
+}
+
+/**
+ * A project whose item labels match its units: a type copied from a project in the other
+ * units, or one switched before labels were converted, said "ft" and "SF" in a metric project.
+ * The same project object when nothing needed changing.
+ */
+export function withUnitLabels(p: Project): Project {
+  let changed = false;
+  const types = p.types.map((t) => {
+    const next = typeItemsInUnits(t, p.units);
+    if (next !== t) changed = true;
+    return next;
+  });
+  return changed ? { ...p, types } : p;
+}
