@@ -74,6 +74,8 @@ export function readKeyedNotes(texts: PageText[], exclude: Box[] = []): KeyedNot
 
   // Each code under a heading: the nearest heading above it, its own column's first.
   const headOf = new Map<PageText, PageText>();
+  // How far the code sits from its heading: a list's own entry is close under it, a tag on the drawing far off.
+  const far = new Map<PageText, number>();
   for (const c of allCodes) {
     const best = heads
       .filter((hd) => hd.cy < c.cy && c.cy - hd.cy < 80 * hd.h && left(hd) - right(c) < 40 * c.h && left(c) - right(hd) < 80 * c.h)
@@ -82,6 +84,7 @@ export function readKeyedNotes(texts: PageText[], exclude: Box[] = []): KeyedNot
     if (!best) continue;
     if (NUMERIC.test(c.str.trim()) && !KEYED.test(best[1].str)) continue;
     headOf.set(c, best[1]);
+    far.set(c, best[0] / best[1].h);
   }
   const listed = [...headOf.keys()];
 
@@ -93,8 +96,7 @@ export function readKeyedNotes(texts: PageText[], exclude: Box[] = []): KeyedNot
     if (c) owner.set(c, [...(owner.get(c) ?? []), l]);
   }
 
-  const found: (KeyedNote & { head: PageText; col: number })[] = [];
-  const seen = new Set<string>();
+  const found: (KeyedNote & { head: PageText; col: number; far: number })[] = [];
   for (const c of listed) {
     const mine = (owner.get(c) ?? []).sort((a, b) => a.cy - b.cy);
     if (!mine.length) continue;
@@ -110,8 +112,6 @@ export function readKeyedNotes(texts: PageText[], exclude: Box[] = []): KeyedNot
     while (j < aligned.length - 1 && step(aligned[j], aligned[j + 1])) j++;
     const block = aligned.slice(i, j + 1);
     const code = c.str.trim();
-    if (seen.has(code.toUpperCase())) continue;
-    seen.add(code.toUpperCase());
     const parts = [c, ...block];
     const box: Box = [Math.min(...parts.map(left)) - 3, Math.min(...parts.map((t) => t.cy - t.h)) - 3, Math.max(...parts.map(right)) + 3, Math.max(...parts.map((t) => t.cy + t.h)) + 3];
     const head = headOf.get(c)!;
@@ -124,11 +124,23 @@ export function readKeyedNotes(texts: PageText[], exclude: Box[] = []): KeyedNot
       box,
       head,
       col: left(c),
+      far: far.get(c)!,
     });
   }
   // A list has its codes in a column: a code with no other lined up under the same heading is a tag
   // that happens to have words beside it, not an entry.
-  return found
-    .filter((n) => found.some((o) => o !== n && o.head === n.head && Math.abs(o.col - n.col) < Math.max(n.h, o.h)))
-    .map(({ head: _head, col: _col, ...n }) => n);
+  const inColumn = found.filter((n) => found.some((o) => o !== n && o.head === n.head && Math.abs(o.col - n.col) < Math.max(n.h, o.h)));
+  // One entry per code. Tags drawn on the plan can line up in a column with words beside them too
+  // (C1 and C2 each beside EX. ROOF TO REMAIN); the list's own C1 is the one close under its heading.
+  const best = new Map<string, (typeof found)[number]>();
+  for (const n of inColumn) {
+    const key = n.code.toUpperCase();
+    const had = best.get(key);
+    if (!had || n.far < had.far) best.set(key, n);
+  }
+  // A false column loses its place to the real entries: what is left of it on its own is no list.
+  const kept = inColumn.filter((n) => best.get(n.code.toUpperCase()) === n);
+  return kept
+    .filter((n) => kept.some((o) => o !== n && o.head === n.head && Math.abs(o.col - n.col) < Math.max(n.h, o.h)))
+    .map(({ head: _head, col: _col, far: _far, ...n }) => n);
 }

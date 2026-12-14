@@ -82,6 +82,30 @@ describe('keyed notes', () => {
     ).toEqual([]);
   });
 
+  it('keeps the list’s own entry when tags on the drawing line up with words beside them', () => {
+    const notes = readKeyedNotes([
+      // A heading in the corner, and far under it two tags on the roof plan, each beside a label.
+      text('GENERAL NOTES', 170, 69, 9),
+      text('C1', 1259, 184, 13),
+      text('EX. ROOF TO REMAIN', 1337, 174, 8),
+      text('C2', 1268, 381, 13),
+      text('EX. ROOF TO REMAIN', 1372, 372, 8),
+      // The real list, lower down.
+      text('CONSTRUCTION NOTES', 975, 754, 9),
+      text('C1', 947, 782, 7),
+      text('INSTALL NEW HORIZONTAL SIDING (TYPE 1).', 975, 782, 7),
+      text('C2', 946, 818, 7),
+      text('INSTALL NEW VERTICAL SIDING (TYPE 1).', 975, 818, 7),
+      text('C3', 947, 856, 7),
+      text('INSTALL NEW VERTICAL SIDING AT BOW WINDOW SILL.', 975, 856, 7),
+    ]);
+    expect(notes.map((n) => `${n.code}:${n.heading}:${n.text}`)).toEqual([
+      'C1:CONSTRUCTION NOTES:INSTALL NEW HORIZONTAL SIDING (TYPE 1).',
+      'C2:CONSTRUCTION NOTES:INSTALL NEW VERTICAL SIDING (TYPE 1).',
+      'C3:CONSTRUCTION NOTES:INSTALL NEW VERTICAL SIDING AT BOW WINDOW SILL.',
+    ]);
+  });
+
   it('links each tag on the drawings to its note: this sheet’s list first, then its trade’s other sheets', async () => {
     const elev = sheet('e', 'A1.0', 'ELEVATIONS');
     const detail = sheet('x', 'A2.0', 'DETAILS');
