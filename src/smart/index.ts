@@ -114,6 +114,29 @@ export function readSheetInto(index: DrawingIndex, sheet: Sheet, texts: PageText
   for (const [a, m] of readAbbreviations(texts)) if (!index.abbreviations[a]) index.abbreviations[a] = m;
 }
 
+const SHEET_NUMBER = /^[A-Z]{1,2}-?\d{3,4}[A-Z]?$/i;
+const SHEET_TITLE = /\b(?:PLANS?|ELEVATIONS?|SECTIONS?|DETAILS?|SCHEDULES?|COVER|TITLE|NOTES|LEGENDS?|SPECIFICATIONS?|RCP|LAYOUTS?|DIAGRAMS?)\b/i;
+
+/**
+ * Drawing lists (and legends of section and elevation bubbles) read like keyed notes, a code with
+ * words beside it, but A301 there is the sheet, not a note to follow.
+ */
+export function withoutDrawingLists(notes: IndexedNote[], sheets: Sheet[]): IndexedNote[] {
+  const names = new Set(sheets.map((s) => norm(s.name)));
+  const lists = new Map<string, IndexedNote[]>();
+  for (const n of notes) {
+    const key = `${n.sheetId}|${n.heading}`;
+    lists.set(key, [...(lists.get(key) ?? []), n]);
+  }
+  // An entry numbered like a sheet (A301, S101, or this set's own sheet name) and named like one
+  // (COVER PAGE, BUILDING ELEVATION, M&E EQUIPMENT SCHEDULES). A keyed note says what to do.
+  const title = (n: IndexedNote) => SHEET_TITLE.test(n.text.split(/\s+/).slice(0, 8).join(' '));
+  const sheetEntry = (n: IndexedNote) => (names.has(norm(n.code)) || SHEET_NUMBER.test(n.code)) && title(n);
+  // A list that is mostly such entries goes whole; one that only shares its heading with a drawing list keeps the rest.
+  const drawingLists = new Set([...lists].filter(([, ns]) => ns.filter(sheetEntry).length * 2 >= ns.length).map(([k]) => k));
+  return notes.filter((n) => !drawingLists.has(`${n.sheetId}|${n.heading}`) && !sheetEntry(n));
+}
+
 export const emptyIndex = (): DrawingIndex => ({ schedules: [], legends: [], notes: [], abbreviations: {}, where: {}, places: {}, sheets: 0 });
 
 /** Reads the whole set: its schedules and legends, then where each tag is on every sheet. */
@@ -136,6 +159,7 @@ export async function buildIndex(sheets: Sheet[], access: SetAccess, texts = new
     });
   }
   index.sheets = live.length;
+  if (index.notes) index.notes = withoutDrawingLists(index.notes, sheets);
   const dict = entries(index);
   for (const [i, s] of live.entries()) {
     if (i % 8 === 0) {
