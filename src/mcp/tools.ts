@@ -33,7 +33,7 @@ import { planWalls } from '../build/drawnWalls';
 import { gridAxes } from '../build/building';
 import { CATEGORIES, MATERIALS, bounds, shapeProblem, type Element3D, type Scene3D, type Shape3D } from '../scene3d/scene';
 import { MODEL_3D_INSTRUCTIONS } from '../scene3d/instructions';
-import { equivalentScale, parseScale, typeInUnits, typeItemsInUnits } from '../units';
+import { equivalentScale, parseScale, projectInUnits, typeItemsInUnits } from '../units';
 
 /**
  * The tools an AI uses to drive Takeoff AI over MCP (the desktop app's server, electron/mcp.cjs,
@@ -650,7 +650,7 @@ async function dispatch(ctx: McpContext, name: string, a: Record<string, unknown
       const p = need(ctx);
       const units: Units = a.units === 'imperial' ? 'imperial' : a.units === 'metric' ? 'metric' : (() => { throw new ToolError('units must be metric or imperial.'); })();
       if (p.units === units) return text(`The project is already ${units}.`);
-      ctx.commit((q) => ({ ...q, units, types: q.types.map((t) => typeInUnits(t, q.units, units)) }), 'Units (AI)');
+      ctx.commit((q) => projectInUnits(q, units), 'Units (AI)');
       return text(`Project now in ${units}.${p.types.some((t) => t.items.some((i) => /\d*\.\d+|\b\d{2,}\b/.test(i.formula))) ? ' Numbers typed into material formulas were left as they are: check them.' : ''}`);
     }
 

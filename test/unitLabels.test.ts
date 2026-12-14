@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultTypes, newProject } from '../src/model';
-import { itemInUnits, typeInUnits, withUnitLabels } from '../src/units';
+import { itemInUnits, projectInUnits, typeInUnits, withUnitLabels } from '../src/units';
 
 describe('item units follow the project units', () => {
   it('relabels lengths and areas, leaving the formula', () => {
@@ -44,5 +44,20 @@ describe('item units follow the project units', () => {
     expect(fixed.types.map((t) => t.height)).toEqual(p.types.map((t) => t.height));
     const clean = { ...newProject('metric'), types: defaultTypes('metric') };
     expect(withUnitLabels(clean)).toBe(clean);
+  });
+
+  it('switches a whole project: types and the room ceiling heights from finish schedules', () => {
+    const p = { ...newProject('imperial'), types: defaultTypes('imperial') };
+    const room = { id: 'r', sheetId: 's', typeId: p.types[0].id, points: [], holes: [], ceilingHeight: 9 } as unknown as (typeof p.measurements)[number];
+    const plain = { ...room, id: 'q', ceilingHeight: undefined };
+    const q = projectInUnits({ ...p, measurements: [room, plain] }, 'metric');
+    expect(q.units).toBe('metric');
+    expect(q.measurements[0].ceilingHeight).toBeCloseTo(2.743, 3);
+    expect(q.measurements[0].points).toBe(room.points);
+    expect(q.measurements[1]).toBe(plain);
+    expect(q.types[0].height).toBeCloseTo(p.types[0].height * 0.3048, 3);
+    const back = projectInUnits(q, 'imperial');
+    expect(back.measurements[0].ceilingHeight).toBeCloseTo(9, 2);
+    expect(projectInUnits(back, 'imperial')).toBe(back);
   });
 });

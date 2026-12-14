@@ -256,3 +256,19 @@ export function withUnitLabels(p: Project): Project {
   });
   return changed ? { ...p, types } : p;
 }
+
+/**
+ * A project switched to the other units: its types (sizes and item labels) and the room ceiling
+ * heights read from finish schedules, which are kept in project units too. Drawn geometry is in
+ * metres already and needs nothing. Numbers typed into material formulas are left as they are.
+ */
+export function projectInUnits<P extends Project>(p: P, to: Units): P {
+  if (p.units === to) return p;
+  const f = to === 'imperial' ? 1 / M_PER_FT : M_PER_FT;
+  return {
+    ...p,
+    units: to,
+    types: p.types.map((t) => typeInUnits(t, p.units, to)),
+    measurements: p.measurements.map((m) => (m.ceilingHeight ? { ...m, ceilingHeight: Math.round(m.ceilingHeight * f * 1000) / 1000 } : m)),
+  };
+}

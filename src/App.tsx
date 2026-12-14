@@ -80,7 +80,7 @@ import { linesIn, onSheet, readNumber, readTitle, relativeBox, type Box } from '
 import { SheetNumbersDialog, type SheetNumberRow } from './components/SheetNumbersDialog';
 import { SymbolCountDialog, type SymbolChoice } from './components/SymbolCountDialog';
 import { symbolBoxAt, visibleInk, type SymbolTally } from './fill/autoSymbols';
-import { formatQty, lengthUnit, toLength, typeInUnits, withUnitLabels } from './units';
+import { formatQty, lengthUnit, projectInUnits, toLength, typeInUnits, withUnitLabels } from './units';
 import { sheetsOf } from './automate/sheets';
 import { PALETTE, type SetAccess } from './automate/set';
 import { layerNames } from './layers';
@@ -1520,7 +1520,7 @@ export function App() {
       );
       if (!ok) return;
     }
-    commit((q) => ({ ...q, units, types: q.types.map((t) => typeInUnits(t, q.units, units)) }), 'Units');
+    commit((q) => projectInUnits(q, units), 'Units');
     setToast({ text: `Project now in ${units}`, undo: true });
   }
 
@@ -3776,7 +3776,7 @@ export function App() {
                           names === defaultTypes(project.units).map((t) => t.name).join('|') ||
                           (own?.units === project.units && names === own.types.map((t) => t.name).join('|'));
                         const next = own?.units === u && own.types.length ? own.types.map((t) => ({ ...t, id: newId() })) : defaultTypes(u);
-                        commit((p) => ({ ...p, units: u, types: untouched ? next : p.types }), 'Units');
+                        commit((p) => (untouched ? { ...p, units: u, types: next } : projectInUnits(p, u)), 'Units');
                         if (untouched) setActiveTypeId(null);
                       }}
                     >
