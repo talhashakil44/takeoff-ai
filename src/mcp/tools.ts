@@ -321,7 +321,7 @@ export const TOOL_DEFS: ToolDef[] = [
     name: 'look_up_tag',
     title: 'Look up a tag',
     description:
-      'What the drawings say about a tag: a door (size, frame, hardware, fire rating), a room (floor, base, each wall and ceiling finish), a window, a wall type (studs, boards, width, fire and sound rating), a finish code, or an equipment mark (EF-1, FC-3, WC-1), read from the set\'s own schedules, legends and abbreviations, with the sheets its tag is on. Also searches: give part of a code or a room name to list matches. Shows the tag\'s card in the app (Smart view).',
+      'What the drawings say about a tag: a door (size, frame, hardware, fire rating), a room (floor, base, each wall and ceiling finish), a window, a wall type (studs, boards, width, fire and sound rating), a finish code, or an equipment mark (EF-1, FC-3, WC-1), or a keyed note (D1, C3, keynote 12: what its note says), read from the set\'s own schedules, legends and abbreviations, with the sheets its tag is on. Also searches: give part of a code or a room name to list matches. Shows the tag\'s card in the app (Smart view).',
     inputSchema: obj({ code: str('The tag as drawn (D013.1, 105, P3, ACT 1, EF-1) or part of a code or name'), show: { type: 'boolean', description: 'Show it in the app window too (default true)' } }, ['code']),
     annotations: { readOnlyHint: true },
   },
@@ -337,7 +337,7 @@ export const TOOL_DEFS: ToolDef[] = [
     name: 'drawing_links',
     title: 'Links between the drawings',
     description:
-      'The drawing set as a graph of what points at what: detail and section bubbles (5/A5.0 → drawing 5 on A5.0), sheet references in notes (SEE A5.0, PER STRUCTURAL), schedule references (SEE DOOR SCHEDULE), tags (D101, P3, EF-1) and the schedule row or legend that defines them. With sheet_id: every link on that sheet and where it goes. Without: the references between sheets (from, to, how many) and each sheet\'s drawings by number and title.',
+      'The drawing set as a graph of what points at what: detail and section bubbles (5/A5.0 → drawing 5 on A5.0), sheet references in notes (SEE A5.0, PER STRUCTURAL), schedule references (SEE DOOR SCHEDULE), tags (D101, P3, EF-1) and the schedule row or legend that defines them, note tags (D1, C3, keynote 12) and the note they stand for in the sheet\'s DEMOLITION/CONSTRUCTION NOTES or KEYNOTES. With sheet_id: every link on that sheet and where it goes. Without: the references between sheets (from, to, how many) and each sheet\'s drawings by number and title.',
     inputSchema: obj({ sheet_id: str('A sheet id from list_sheets (optional)'), include_tags: { type: 'boolean', description: 'Include tag and definition links (many on a busy plan). Default false.' } }),
     annotations: { readOnlyHint: true },
   },
@@ -815,6 +815,12 @@ async function dispatch(ctx: McpContext, name: string, a: Record<string, unknown
       const dict = entries(index);
       const q = String(a.code ?? '').trim();
       const exact = dict.get(norm(q));
+      // A keyed note (D1 in the DEMOLITION NOTES, keynote 12): its text on each sheet that lists it.
+      const noted = (index.notes ?? []).filter((n) => norm(n.code) === norm(q));
+      if (noted.length && !exact) {
+        const out = { code: noted[0].code, kind: 'note', notes: noted.map((n) => ({ sheet: p.sheets.find((s) => s.id === n.sheetId)?.name ?? n.sheetId, sheet_id: n.sheetId, list: n.heading, text: n.text })) };
+        return text(json(out), out);
+      }
       const matches = exact ? [exact] : searchEntries(new Map([...dict.values()].map((e) => [e.key, e] as const)), q, 12);
       if (!matches.length) return fail(`Nothing on the drawings called "${q}".`);
       if (matches.length > 1 && !exact) return text(json({ matches: matches.map((e) => ({ code: e.code, kind: e.kind, name: entryName(e) })) }));
@@ -836,7 +842,7 @@ async function dispatch(ctx: McpContext, name: string, a: Record<string, unknown
         const s = sheetOf(p, a.sheet_id);
         const links = (g.links[s.id] ?? [])
           .filter((l) => tags || (l.kind !== 'tag' && l.kind !== 'definition'))
-          .map((l) => ({ kind: l.kind, says: l.label, at: l.box.map((v) => Math.round(v)), goes_to: l.to.slice(0, 20).map((t) => ({ sheet: nm(t.sheetId), sheet_id: t.sheetId, what: t.label ?? null })), ...(l.to.length > 20 ? { more: l.to.length - 20 } : {}) }));
+          .map((l) => ({ kind: l.kind, says: l.label, at: l.box.map((v) => Math.round(v)), goes_to: l.to.slice(0, 20).map((t) => ({ sheet: nm(t.sheetId), sheet_id: t.sheetId, what: t.label ?? null })), ...(l.to.length > 20 ? { more: l.to.length - 20 } : {}), ...(l.detail ? { note: l.detail } : {}) }));
         const out = { sheet: s.name, drawings: (g.views[s.id] ?? []).map((v) => ({ number: v.number, title: v.title })), links };
         return text(json(out), out);
       }

@@ -1,7 +1,8 @@
 import type { Sheet } from '../model';
 import type { PageText } from '../pageText';
 import { pause, type SetAccess } from '../automate/set';
-import { buildIndex, entries, entryName, norm, tagsOn, type DrawingIndex, type Entry, type TagKind } from '../smart/index';
+import { buildIndex, entries, entryName, norm, tagsOn, type DrawingIndex, type Entry, type IndexedNote, type TagKind } from '../smart/index';
+import { NOTE_CODE } from '../smart/notes';
 import { findViews, type View } from './views';
 import { specRefsOn, type SpecRef } from '../spec/refs';
 
@@ -24,7 +25,7 @@ export interface Place {
   mark?: Box;
 }
 
-export type LinkKind = 'callout' | 'sheet' | 'schedule' | 'tag' | 'definition' | 'view';
+export type LinkKind = 'callout' | 'sheet' | 'schedule' | 'tag' | 'definition' | 'view' | 'note';
 
 export interface Link {
   kind: LinkKind;
@@ -38,6 +39,8 @@ export interface Link {
   to: Place[];
   /** For a tag: what kind of thing it is. */
   tagKind?: TagKind;
+  /** For a note tag: what the note says (REMOVE AND DISCARD EX WOOD SIDING…), shown without going there. */
+  detail?: string;
 }
 
 export interface DrawingGraph {
@@ -115,8 +118,19 @@ export async function buildGraph(sheets: Sheet[], access: SetAccess): Promise<Dr
       const from = back.get(`view:${s.id}:${v.number}`);
       if (from?.length) graph.links[s.id].unshift({ kind: 'view', box: v.titleBox, label: `${v.number} ${v.title}`, node: `view:${s.id}:${v.number}`, to: from });
     }
+  // Each keyed note in its list links back to every place its tag is drawn.
+  const tagged = new Map<string, Place[]>();
+  for (const [sid, ls] of Object.entries(graph.links))
+    for (const l of ls) if (l.kind === 'note') for (const p of l.to) tagged.set(`${p.sheetId}|${p.box.join(',')}`, [...(tagged.get(`${p.sheetId}|${p.box.join(',')}`) ?? []), { sheetId: sid, box: l.box, label: `${l.label} on ${nameOf(graph, sid)}` }]);
+  for (const n of index.notes ?? []) {
+    const from = tagged.get(`${n.sheetId}|${n.box.join(',')}`);
+    if (from?.length && graph.links[n.sheetId]) graph.links[n.sheetId].unshift({ kind: 'definition', box: n.box, label: `${n.code} · ${noteName(n.heading)}`, node: noteNode(n), to: from, detail: n.text });
+  }
   return graph;
 }
+
+const noteNode = (n: IndexedNote) => `note:${n.sheetId}:${norm(n.code)}`;
+const noteName = (heading: string) => heading.toLowerCase().replace(/(^|\s)([a-z])/g, (_, a, b) => a + b.toUpperCase());
 
 export const nameOf = (g: DrawingGraph, id: string) => g.sheets.find((s) => s.id === id)?.name ?? '?';
 
@@ -131,8 +145,40 @@ export function linksOn(sheet: Sheet, texts: PageText[], graph: DrawingGraph, sh
   const used = new Set<PageText>();
   const flat = texts.filter(level);
 
+  // 0. Note tags: D1 in a hexagon is the D1 in this sheet's DEMOLITION NOTES (or, when this sheet
+  // lists none, the same code in the notes of another sheet of its trade).
+  const notes = graph.index.notes ?? [];
+  const own = new Map<string, IndexedNote>();
+  for (const n of notes) if (n.sheetId === sheet.id && !own.has(norm(n.code))) own.set(norm(n.code), n);
+  const elsewhere = new Map<string, IndexedNote[]>();
+  for (const n of notes) if (n.sheetId !== sheet.id) elsewhere.set(norm(n.code), [...(elsewhere.get(norm(n.code)) ?? []), n]);
+  const trade = (id: string) => (/^[A-Z]+/i.exec(sheets.find((s) => s.id === id)?.name ?? '')?.[0] ?? '').toUpperCase();
+  const lists = notes.filter((n) => n.sheetId === sheet.id).map((n) => n.box);
+  const inList = (t: PageText) => lists.some((b) => t.cx > b[0] && t.cx < b[2] && t.cy > b[1] && t.cy < b[3]);
+  const notePlace = (n: IndexedNote): Place => ({ sheetId: n.sheetId, box: n.box, label: `${n.code} in the ${noteName(n.heading)} (${nameOf(graph, n.sheetId)})` });
+  const noteLink = (t: PageText, to: IndexedNote[]): Link => ({
+    kind: 'note',
+    box: textBox(t, Math.max(2, t.h * 0.45)),
+    label: t.str.trim(),
+    node: noteNode(to[0]),
+    to: to.map(notePlace),
+    detail: to.length === 1 ? to[0].text : to.map((n) => `${nameOf(graph, n.sheetId)}: ${n.text}`).join('\n'),
+  });
+  const offSheet: PageText[] = [];
+  for (const t of texts) {
+    const str = t.str.trim();
+    if (!NOTE_CODE.test(str) || inList(t)) continue;
+    const n = own.get(norm(str));
+    // Drawn about the size of the list's own code (a dimension's 12 is not keynote 12).
+    if (n && t.h >= n.h * 0.4 && t.h <= n.h * 4) {
+      out.push(noteLink(t, [n]));
+      used.add(t);
+    } else if (!n && /^[A-Z]/i.test(str) && elsewhere.has(norm(str))) offSheet.push(t);
+  }
+
   // 1. Detail and section bubbles (5 over A5.0), and sheet numbers written on their own.
   for (const t of texts) {
+    if (used.has(t)) continue;
     const str = t.str.trim();
     const m = /^(?:([A-Z0-9]{1,3})\s*\/\s*)?([A-Z]{1,3}[-.]?\d{1,3}(?:\.\d{1,2})?[A-Z]?)$/i.exec(str);
     if (!m || t.h > mh * 2.5) continue;
@@ -209,13 +255,26 @@ export function linksOn(sheet: Sheet, texts: PageText[], graph: DrawingGraph, sh
   // 3. Tags: a door, room, window, wall type, finish or equipment mark goes to what defines it.
   const keyed = new Map<string, Entry>();
   for (const e of dict.values()) keyed.set(e.key, e);
+  const noteBoxes = out.filter((l) => l.kind === 'note').map((l) => l.box);
+  const over = (b: Box) => noteBoxes.some((n) => (b[0] + b[2]) / 2 > n[0] && (b[0] + b[2]) / 2 < n[2] && (b[1] + b[3]) / 2 > n[1] && (b[1] + b[3]) / 2 < n[3]);
   for (const tag of tagsOn(sheet, texts, graph.index, sheets, dict)) {
-    if (tag.kind === 'sheet') continue;
+    if (tag.kind === 'sheet' || over(tag.box)) continue;
     const e = keyed.get(tag.key);
     if (!e) continue;
     const defs = definitionsOf(e, graph);
     if (!defs.length) continue;
     out.push({ kind: 'tag', box: tag.box, label: tag.code, node: tag.key, to: defs, tagKind: tag.kind });
+  }
+
+  // 3b. A note code with no list on this sheet: the lists on other sheets of its trade naming it. Not a code the schedules know (a door D1), nor a text another link has taken.
+  const taken = out.map((l) => l.box);
+  for (const t of offSheet) {
+    if (used.has(t) || dict.has(norm(t.str.trim())) || t.h > mh * 4) continue;
+    if (taken.some((b) => t.cx > b[0] && t.cx < b[2] && t.cy > b[1] && t.cy < b[3])) continue;
+    const all = elsewhere.get(norm(t.str.trim()))!;
+    // Notes are kept within a trade: C1 on a structural plan is a column, not the architect's C1.
+    const to = all.filter((n) => trade(n.sheetId) === trade(sheet.id)).filter((n) => t.h >= n.h * 0.4 && t.h <= n.h * 4);
+    if (to.length) out.push(noteLink(t, to));
   }
 
   // 4. Definitions on this sheet: a schedule's row and a legend's type go to every place they are tagged.
