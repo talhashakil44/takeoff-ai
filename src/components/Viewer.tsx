@@ -16,6 +16,8 @@ export type Tool = 'select' | 'box' | 'measure' | 'calibrate' | 'cutout' | 'fill
 
 /** How long a press is held still, in the area or cutout tool, before it drags out a rectangle. */
 export const HOLD_MS = 2000;
+/** How far (screen pixels, across and down added) a held press may drift and still become a rectangle. */
+export const HOLD_SLACK_PX = 14;
 
 const FILL_FAILURES = {
   'on-wall': 'That click landed on a wall. Click inside the room.',
@@ -101,9 +103,12 @@ export function Viewer(props: Props) {
   const [band, setBand] = useState<{ a: Pt; b: Pt; select?: boolean; add?: boolean; rect?: boolean } | null>(null);
   /** Press and hold with the area (or cutout) tool: after HOLD_MS still, the press drags out a rectangle. */
   const hold = useRef<number | null>(null);
+  /** Where a press is being held, while it counts down to a rectangle (a ring fills round it). */
+  const [holding, setHolding] = useState<Pt | null>(null);
   const stopHold = () => {
     if (hold.current !== null) window.clearTimeout(hold.current);
     hold.current = null;
+    setHolding(null);
   };
   useEffect(() => () => {
     if (hold.current !== null) window.clearTimeout(hold.current);
@@ -443,16 +448,23 @@ export function Viewer(props: Props) {
     const clickTool = tool === 'measure' || tool === 'calibrate' || tool === 'cutout' || tool === 'trace' || tool === 'fill';
     if (e.button === 1 || spaceHeld.current || (tool === 'select' && e.button === 0 && background) || (clickTool && e.button === 0)) {
       e.preventDefault();
-      pan.current = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false, slack: clickTool && e.button === 0 && !spaceHeld.current ? 6 : 3 };
-      svgRef.current!.setPointerCapture(e.pointerId);
       // An area (or a cutout) not yet started: a press held still turns into a rectangle to drag.
       // A click still places a boundary point, and a drag before then still pans.
-      const rectTool = (tool === 'measure' && activeType?.kind === 'area') || (tool === 'cutout' && selectedType?.kind === 'area');
-      if (rectTool && e.button === 0 && !spaceHeld.current && !draft.length && sheet) {
+      const rectTool =
+        ((tool === 'measure' || tool === 'fill') && activeType?.kind === 'area') || (tool === 'cutout' && selectedType?.kind === 'area');
+      const holdable = rectTool && e.button === 0 && !spaceHeld.current && !draft.length && !!sheet;
+      // A held finger on a Magic Mouse or trackpad drifts a little: a hold allows more of that
+      // before it counts as a pan.
+      const slack = holdable ? HOLD_SLACK_PX : clickTool && e.button === 0 && !spaceHeld.current ? 6 : 3;
+      pan.current = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false, slack };
+      svgRef.current!.setPointerCapture(e.pointerId);
+      if (holdable) {
         const { pt } = toPt(e);
         stopHold();
+        setHolding(pt);
         hold.current = window.setTimeout(() => {
           hold.current = null;
+          setHolding(null);
           if (!pan.current || pan.current.moved) return;
           pan.current = null;
           setBand({ a: pt, b: pt, rect: true });
@@ -540,7 +552,7 @@ export function Viewer(props: Props) {
       if (Math.abs(b[0] - a[0]) * view.zoom > 4 && Math.abs(b[1] - a[1]) * view.zoom > 4) {
         const ring: Pt[] = [a, [b[0], a[1]], b, [a[0], b[1]]];
         if (tool === 'cutout' && selected) props.onAddHole(selected.id, ring);
-        else if (tool === 'measure' && activeType?.kind === 'area') props.onAdd(ring);
+        else if ((tool === 'measure' || tool === 'fill') && activeType?.kind === 'area') props.onAdd(ring);
       }
       return;
     }
@@ -713,7 +725,8 @@ export function Viewer(props: Props) {
     const qty = v ? `${formatQty(primaryOf(type.kind, v))} ${primaryUnit(type.kind, units)}` : 'no scale';
     return m.label ? `${m.label.split(' ')[0]} · ${qty}` : qty;
   };
-  const cursor = pan.current ? 'grabbing' : filling ? 'progress' : tool === 'select' ? 'default' : tool === 'fill' ? 'cell' : 'crosshair';
+  // The hand only once the drawing is actually being dragged: a press held for a rectangle keeps the crosshair.
+  const cursor = pan.current?.moved || (pan.current && !holding) ? 'grabbing' : band?.rect || holding ? 'crosshair' : filling ? 'progress' : tool === 'select' ? 'default' : tool === 'fill' ? 'cell' : 'crosshair';
 
   return (
     <div className="viewer" ref={wrapRef}>
@@ -910,6 +923,24 @@ export function Viewer(props: Props) {
               </g>
             );
           })()}
+          {holding && (
+            <g className="hold-cue" pointerEvents="none">
+              <circle cx={holding[0]} cy={holding[1]} r={14 / z} fill="none" stroke="#fff" strokeOpacity={0.9} strokeWidth={5 / z} />
+              <circle
+                className="hold-ring"
+                cx={holding[0]}
+                cy={holding[1]}
+                r={14 / z}
+                fill="none"
+                stroke={activeType?.color ?? '#0a84ff'}
+                strokeWidth={3 / z}
+                pathLength={1}
+                strokeDasharray="1"
+                transform={`rotate(-90 ${holding[0]} ${holding[1]})`}
+                style={{ animationDuration: `${HOLD_MS}ms` }}
+              />
+            </g>
+          )}
           {band?.rect && (
             <circle cx={band.a[0]} cy={band.a[1]} r={4 / z} fill={activeType?.color ?? '#0a84ff'} stroke="#fff" strokeWidth={1.5 / z} />
           )}
