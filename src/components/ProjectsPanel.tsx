@@ -10,6 +10,8 @@ interface Props {
   onOpen: (id: string) => void;
   onNew: () => void;
   onDelete: (id: string) => void;
+  /** Renames a project (asks for the name); the list is read again after. */
+  onRename: (id: string) => Promise<void>;
   /** Copies the open project, drawings included, and opens the copy. */
   onDuplicate: () => void;
   onSaveFile: () => void;
@@ -33,11 +35,12 @@ const size = (bytes: number) =>
   bytes > 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : bytes > 1e6 ? `${Math.round(bytes / 1e6)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`;
 
 /** Every project saved in this browser, with new, open, delete and project files. */
-export function ProjectsPanel({ currentId, persisted, folder, onOpen, onNew, onDelete, onDuplicate, onSaveFile, onOpenFile, onBackupAll, onSample, onOpenFolder }: Props) {
+export function ProjectsPanel({ currentId, persisted, folder, onOpen, onNew, onDelete, onRename, onDuplicate, onSaveFile, onOpenFile, onBackupAll, onSample, onOpenFolder }: Props) {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [space, setSpace] = useState<{ usage: number; quota: number } | null>(null);
+  const reload = () => void listProjects().then((l) => setProjects([...l].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))));
   useEffect(() => {
-    void listProjects().then((l) => setProjects([...l].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))));
+    reload();
     void storageEstimate().then(setSpace);
   }, []);
 
@@ -70,6 +73,14 @@ export function ProjectsPanel({ currentId, persisted, folder, onOpen, onNew, onD
                 <span className="open-hint">Open</span>
               )}
             </button>
+            <button
+              className="icon-button small"
+              title="Rename project"
+              aria-label={`Rename ${p.name}`}
+              onClick={() => void onRename(p.id).then(reload)}
+            >
+              <Icon name="edit" size={14} />
+            </button>
             <button className="icon-button small danger" title="Delete project" aria-label={`Delete ${p.name}`} onClick={() => onDelete(p.id)}>
               <Icon name="trash" size={14} />
             </button>
@@ -83,8 +94,8 @@ export function ProjectsPanel({ currentId, persisted, folder, onOpen, onNew, onD
           </button>
         </div>
         <div className="button-row">
-          <button onClick={onDuplicate} title="A copy of this project, with its drawings, to change separately (an alternate or option)">
-            <Icon name="plus" size={14} /> Duplicate this project
+          <button onClick={onDuplicate} title="A copy of this project with its drawings, to change separately (an alternate or option): name it, and keep or leave out its takeoffs">
+            <Icon name="plus" size={14} /> Duplicate this project…
           </button>
         </div>
         {onSample && (

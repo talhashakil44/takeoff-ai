@@ -5,47 +5,54 @@ import { FINISH_ROLES, type Measurement, type Project, type TakeoffType } from '
 import { contributions, measurementVars, primaryOf, primaryUnit, sheetRepeat, typeTotals } from './quantities';
 
 /*
- * The workbook follows the estimator's bid workbook conventions: a Bid Summary
- * linked to one tab per division; each division tab has the columns Mark …
- * Notes, blue GROUP rows per subtrade package, imperial pricing formulas and a
- * subtotal that skips GROUP rows. Yellow cells are the estimator's inputs.
+ * The workbook follows the estimator's by-division takeoff layout (the same one the bid
+ * workbooks are built in): a Cover, a Bid Summary linked to one tab per division, then
+ * Assumptions, Pricing Sources and an Action List. Each division tab has the columns
+ *   A Mark | B Item | C Description / basis | D Dwg | E Spec | F Measured qty | G Unit |
+ *   H Height | I Qty for pricing | J Unit | K Material $/unit | L Labour $/unit |
+ *   M Unit rate $ | N Incl? | O Amount $ | P Notes
+ * with I = F × H when a height is given (a wall's length priced as its area), M = K + L,
+ * O = I × M × N. GRP rows total a subtrade package; the SUBTOTAL skips them. Rows set to
+ * Incl? = 0 belong in the REFERENCE BLOCK below the subtotal. Yellow cells are inputs.
+ * Everything is in the project's own units: M, M2, M3 in a metric project, LF, SF, CF in an
+ * imperial one.
  */
 
 const COLOR = {
   title: 'FF1F4E79',
   header: 'FFD9E1F2',
-  group: 'FFBDD7EE',
+  group: 'FFDDEBF7',
   groupText: 'FF1F3864',
+  subtotal: 'FFF2F2F2',
+  total: 'FF92D050',
+  totalRow: 'FFE2EFDA',
+  reference: 'FFFCE4EC',
   input: 'FFFFF2CC',
   white: 'FFFFFFFF',
 };
-const QTY = '#,##0.000';
-const MONEY = '$#,##0.00';
+const QTY = '#,##0.00';
+const MONEY = '#,##0.00;[Red](#,##0.00)';
+const PCT = '0.0%';
 
 const solid = (argb: string) => ({ type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb } });
 
-const DIVISION_COLUMNS: [string, number][] = [
-  ['Mark', 9],
-  ['Item (as measured)', 46],
-  ['Assembly type - per schedule', 36],
-  ['Assembly description', 60],
+const divisionColumns = (units: Project['units']): [string, number][] => [
+  ['Mark', 8],
+  ['Item', 42],
+  ['Description / basis', 36],
   ['Dwg', 9],
-  ['Source package', 14],
-  ['Inst', 6],
-  ['Measured qty', 13],
-  ['Unit', 6],
-  ['Height', 9],
-  ['Qty for pricing (IMPERIAL)', 14],
-  ['Unit (imp)', 7],
-  ['Unit rate MATERIAL $ / imp unit', 14],
-  ['Unit rate LABOUR $ / imp unit', 14],
-  ['Unit rate $ / imp unit (MAT+LAB, or all-in)', 16],
-  ['Incl?', 6],
+  ['Spec', 10],
+  ['Measured qty', 12],
+  ['Unit', 7],
+  [units === 'metric' ? 'Height (m)' : 'Height (ft)', 9],
+  ['Qty for pricing', 13],
+  ['Unit', 7],
+  ['Material $/unit', 13],
+  ['Labour $/unit', 13],
+  ['Unit rate $', 12],
+  ['Incl?', 7],
   ['Amount $', 15],
-  ['Qty (metric)', 13],
-  ['Unit (metric)', 8],
-  ['Unit rate (metric) $', 13],
-  ['Notes', 60],
+  ['Notes', 50],
 ];
 
 /** Excel sheet names: at most 31 characters, none of []:*?/\, unique in the book. */
@@ -67,7 +74,8 @@ const divisionTitle = (division: string) => {
 /** A linear type priced as wall area (its height matters) when its assembly uses A or H. */
 const pricedByHeight = (t: TakeoffType) => t.kind === 'linear' && t.items.some((i) => /\b(A|H|Area|Height)\b/.test(i.formula));
 
-const unitLabel = (t: TakeoffType, project: Project) =>
+/** The measured unit as the bid workbook writes it, in the project's units. */
+export const unitLabel = (t: TakeoffType, project: Project) =>
   t.kind === 'count' ? 'EA' : project.units === 'metric' ? (t.kind === 'area' ? 'M2' : 'M') : t.kind === 'area' ? 'SF' : 'LF';
 
 const markOf = (name: string) => {
@@ -116,60 +124,82 @@ function measuredRows(project: Project): Map<string, Row[]> {
 
 function writeTitle(ws: Worksheet, title: string, lines: string[]) {
   ws.getCell('A1').value = title;
-  ws.getRow(1).font = { bold: true, size: 13, color: { argb: COLOR.white } };
-  ws.getRow(1).fill = solid(COLOR.title);
+  ws.getCell('A1').font = { bold: true, size: 13 };
   lines.forEach((line, i) => {
     ws.getCell(`A${i + 2}`).value = line;
     ws.getCell(`A${i + 2}`).font = { italic: true, size: 9 };
   });
 }
 
+const fillRow = (ws: Worksheet, r: number, from: number, to: number, argb: string, bold = false) => {
+  for (let c = from; c <= to; c++) {
+    const cell = ws.getRow(r).getCell(c);
+    cell.fill = solid(argb);
+    if (bold) cell.font = { bold: true };
+  }
+};
+
+/** The formulas of one priced row, as the bid workbook writes them (row r). */
+function rowFormulas(r: number, units: Project['units']) {
+  return {
+    I: { formula: `IF(H${r}="",F${r},F${r}*H${r})` },
+    // A height turns a length into an area: M into M2, LF into SF.
+    J: { formula: units === 'metric' ? `IF(H${r}="",G${r},IF(UPPER(G${r})="M","M2",G${r}))` : `IF(H${r}="",G${r},IF(UPPER(G${r})="LF","SF",G${r}))` },
+    M: { formula: `N(K${r})+N(L${r})` },
+    O: { formula: `I${r}*M${r}*N${r}` },
+  };
+}
+
+const ONE_LINE = (t: TakeoffType) => [t.assemblyTitle, t.description].map((x) => x?.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ');
+
+/** Writes a division tab; returns the row of its subtotal (column O). */
 function writeDivision(ws: Worksheet, division: string, types: TakeoffType[], rows: Map<string, Row[]>, project: Project): number {
-  writeTitle(ws, divisionTitle(division), [
-    'Yellow cells are yours to change: Height, unit rates and Incl?. Quantities come from Takeoff AI measurements.',
-    `${project.name} · exported ${new Date().toISOString().slice(0, 10)} · measured in ${project.units === 'metric' ? 'metric' : 'imperial'} units`,
-  ]);
-  ws.columns = DIVISION_COLUMNS.map(([, width]) => ({ width }));
+  const cols = divisionColumns(project.units);
+  writeTitle(ws, divisionTitle(division), []);
+  ws.getCell('A2').value =
+    'Yellow cells are inputs (Height, Material, Labour, Incl?). GRP rows total a subtrade package: when the sub’s price lands, set its rows to Incl? = 0, move them to the reference block and add the sub as one row in the group. Supply-only quotes go in the Material column, never replace the row.';
+  ws.getCell('A2').alignment = { wrapText: true, vertical: 'top' };
+  ws.mergeCells('A2:P2');
+  ws.getRow(2).height = 30;
+  ws.getCell('A3').value = `${project.name} · quantities from Takeoff AI, ${new Date().toISOString().slice(0, 10)} · ${project.units === 'metric' ? 'metric (M, M2, EA)' : 'imperial (LF, SF, EA)'}`;
+  ws.getCell('A3').font = { italic: true, size: 9 };
+  ws.columns = cols.map(([, width]) => ({ width }));
   const header = ws.getRow(4);
-  header.values = DIVISION_COLUMNS.map(([name]) => name);
-  header.font = { bold: true };
-  header.fill = solid(COLOR.header);
+  header.values = cols.map(([name]) => name);
+  fillRow(ws, 4, 1, 16, COLOR.header, true);
   header.alignment = { wrapText: true, vertical: 'middle' };
-  ws.views = [{ state: 'frozen', ySplit: 4 }];
+  ws.views = [{ state: 'frozen', xSplit: 2, ySplit: 4 }];
 
   let r = 5;
-  const first = r;
   const writeItem = (row: Row) => {
     const t = row.type;
-    const height = pricedByHeight(t) ? t.height : null;
-    const notes = row.unscaled ? `${row.unscaled} measurement(s) on this sheet have no scale and are not counted.` : '';
+    const height = pricedByHeight(t) && t.height > 0 ? t.height : null;
+    const notes = [
+      `Takeoff AI: ${row.inst} takeoff${row.inst === 1 ? '' : 's'}`,
+      row.unscaled ? `${row.unscaled} on this sheet have no scale and are not counted` : '',
+      t.package ? '' : 'no subtrade package set',
+    ]
+      .filter(Boolean)
+      .join('; ');
     const cells: Record<string, unknown> = {
       A: markOf(t.name),
       B: t.name,
-      C: t.assemblyTitle ?? '',
-      D: t.description ?? '',
-      E: row.sheetName,
-      F: 'Takeoff AI',
-      G: row.inst,
-      H: row.qty,
-      I: unitLabel(t, project),
-      J: height,
-      K: { formula: `IF(S${r}="M2",R${r}*10.7639,IF(S${r}="M",R${r}*3.28084,IF(S${r}="M3",R${r}*35.3147,R${r})))` },
-      L: { formula: `IF(S${r}="M2","SF",IF(S${r}="M","LF",IF(S${r}="M3","CF",S${r})))` },
-      M: null,
-      N: null,
-      O: { formula: `M${r}+N${r}` },
-      P: 1,
-      Q: { formula: `K${r}*O${r}*P${r}` },
-      R: { formula: `IF(J${r}="",H${r},H${r}*J${r})` },
-      S: { formula: `IF(J${r}="",I${r},IF(I${r}="M","M2",IF(I${r}="LF","SF",I${r})))` },
-      T: { formula: `IF(S${r}="M2",O${r}*10.7639,IF(S${r}="M",O${r}*3.28084,IF(S${r}="M3",O${r}*35.3147,O${r})))` },
-      U: notes,
+      C: ONE_LINE(t),
+      D: row.sheetName,
+      E: '',
+      F: row.qty,
+      G: unitLabel(t, project),
+      H: height,
+      K: null,
+      L: null,
+      N: 1,
+      P: notes,
+      ...rowFormulas(r, project.units),
     };
     for (const [col, value] of Object.entries(cells)) ws.getCell(`${col}${r}`).value = value as never;
-    for (const col of ['H', 'K', 'R']) ws.getCell(`${col}${r}`).numFmt = QTY;
-    for (const col of ['M', 'N', 'O', 'Q', 'T']) ws.getCell(`${col}${r}`).numFmt = MONEY;
-    for (const col of ['J', 'M', 'N', 'P']) ws.getCell(`${col}${r}`).fill = solid(COLOR.input);
+    for (const col of ['F', 'I']) ws.getCell(`${col}${r}`).numFmt = QTY;
+    for (const col of ['K', 'L', 'M', 'O']) ws.getCell(`${col}${r}`).numFmt = MONEY;
+    for (const col of ['H', 'K', 'L', 'N']) ws.getCell(`${col}${r}`).fill = solid(COLOR.input);
     r++;
   };
 
@@ -182,27 +212,42 @@ function writeDivision(ws: Worksheet, division: string, types: TakeoffType[], ro
     if (!members.length) continue;
     const g = r++;
     members.forEach(writeItem);
-    const row = ws.getRow(g);
     ws.getCell(`A${g}`).value = 'GRP';
     ws.getCell(`B${g}`).value = `GROUP - ${pkg}`;
-    ws.getCell(`P${g}`).value = 'GRP';
-    ws.getCell(`Q${g}`).value = { formula: `SUM(Q${g + 1}:Q${r - 1})` };
-    ws.getCell(`Q${g}`).numFmt = MONEY;
-    ws.getCell(`U${g}`).value =
-      `Group total of the ${members.length} row(s) below. When the subtrade price lands, set these rows to Incl? = 0 and enter the sub as one row in the group.`;
-    row.fill = solid(COLOR.group);
-    row.font = { bold: true, color: { argb: COLOR.groupText } };
+    ws.getCell(`N${g}`).value = 'GRP';
+    ws.getCell(`O${g}`).value = { formula: `SUM(O${g + 1}:O${r - 1})` };
+    ws.getCell(`O${g}`).numFmt = MONEY;
+    ws.getCell(`P${g}`).value = 'Group total of the rows below.';
+    fillRow(ws, g, 1, 16, COLOR.group, true);
   }
 
-  const last = r - 1;
-  const total = r;
-  ws.getCell(`B${total}`).value = `${divisionTitle(division)}  -  SUBTOTAL`;
-  ws.getCell(`Q${total}`).value =
-    last >= first ? { formula: `SUM(Q${first}:Q${last})-SUMIF(P${first}:P${last},"GRP",Q${first}:Q${last})` } : 0;
-  ws.getCell(`Q${total}`).numFmt = MONEY;
-  ws.getRow(total).font = { bold: true };
-  ws.getRow(total).border = { top: { style: 'thin' } };
-  return total;
+  const last = Math.max(5, r - 1);
+  const sub = r + 1;
+  ws.getCell(`B${sub}`).value = 'SUBTOTAL';
+  ws.getCell(`O${sub}`).value = { formula: `SUMIF(A5:A${last},"<>GRP",O5:O${last})` };
+  ws.getCell(`O${sub}`).numFmt = MONEY;
+  fillRow(ws, sub, 1, 16, COLOR.subtotal, true);
+
+  // The reference block: rows taken out of the price (Incl? = 0) are moved here, so the decision stays visible.
+  const rr = sub + 2;
+  ws.getCell(`A${rr}`).value = 'REFERENCE BLOCK - excluded / superseded rows (Incl? = 0). Kept so the decision stays visible.';
+  ws.getCell(`A${rr}`).font = { bold: true };
+  ws.getCell(`B${rr + 1}`).value = 'Reference block value if it were included (not in bid)';
+  ws.getCell(`O${rr + 1}`).value = 0;
+  ws.getCell(`O${rr + 1}`).numFmt = MONEY;
+  return sub;
+}
+
+/** A list sheet (Assumptions, Pricing Sources, Action List): numbered lines under a title. */
+function writeList(ws: Worksheet, title: string, lines: string[]) {
+  ws.getCell('A1').value = title;
+  ws.getCell('A1').font = { bold: true };
+  ws.getColumn(1).width = 140;
+  lines.forEach((line, i) => {
+    const cell = ws.getCell(`A${i + 3}`);
+    cell.value = `${i + 1}. ${line}`;
+    cell.alignment = { wrapText: true };
+  });
 }
 
 /** Builds the workbook; separate from the Blob step so it can be tested in Node. */
@@ -214,6 +259,7 @@ export async function buildWorkbook(project: Project, activity: ActivityEvent[] 
   const used = new Set<string>();
   const rows = measuredRows(project);
 
+  const cover = wb.addWorksheet(sheetName('Cover', used));
   const summary = wb.addWorksheet(sheetName('Bid Summary', used));
 
   // Divisions in estimate order; types with no division go to "Unassigned".
@@ -226,47 +272,122 @@ export async function buildWorkbook(project: Project, activity: ActivityEvent[] 
   const ordered = [...divisions.keys()].sort((a, b) =>
     a === 'Unassigned' ? 1 : b === 'Unassigned' ? -1 : a.localeCompare(b, undefined, { numeric: true }),
   );
-  const subtotals: { division: string; ref: string }[] = [];
+  const subtotals: { division: string; ref: string; types: number }[] = [];
   for (const division of ordered) {
     const ws = wb.addWorksheet(sheetName(division, used));
     const totalRow = writeDivision(ws, division, divisions.get(division)!, rows, project);
-    subtotals.push({ division, ref: `${quoteSheet(ws.name)}!Q${totalRow}` });
+    subtotals.push({ division, ref: `${quoteSheet(ws.name)}!O${totalRow}`, types: divisions.get(division)!.length });
   }
 
-  writeTitle(summary, 'Bid Summary', [
-    'Cost = the division tab subtotal. Markup is yours to set (yellow). Total = Cost x (1 + Markup). HST extra.',
-    project.name,
-  ]);
-  summary.columns = [{ width: 46 }, { width: 18 }, { width: 10 }, { width: 18 }, { width: 18 }, { width: 60 }];
-  const sh = summary.getRow(4);
-  sh.values = ['Division', 'Cost $', 'Markup', 'Markup $', 'Total $', 'Comment'];
-  sh.font = { bold: true };
-  sh.fill = solid(COLOR.header);
+  // Cover: the job's particulars, for the estimator to fill in.
+  const today = new Date().toISOString().slice(0, 10);
+  cover.getCell('A1').value = 'Takeoff by Division';
+  cover.getCell('A1').font = { bold: true, size: 14 };
+  const coverRows: [string, string][] = [
+    ['Project', project.name],
+    ['Bid no.', ''],
+    ['Owner', ''],
+    ['Location', ''],
+    ['Closing', ''],
+    [project.units === 'metric' ? 'GFA (m2)' : 'GFA (SF)', ''],
+    ['Estimator', ''],
+    ['Date', today],
+    ['Units', project.units === 'metric' ? 'Metric: M, M2, M3, EA' : 'Imperial: LF, SF, CF, EA'],
+    ['Basis', 'Quantities measured in Takeoff AI from the drawings. CAD, HST extra. Rates to be entered. See Assumptions and Action List.'],
+  ];
+  coverRows.forEach(([k, v], i) => {
+    cover.getCell(`A${i + 3}`).value = k;
+    cover.getCell(`A${i + 3}`).font = { bold: true };
+    cover.getCell(`B${i + 3}`).value = v;
+  });
+  cover.getColumn(1).width = 14;
+  cover.getColumn(2).width = 90;
+
+  writeTitle(summary, 'Bid Summary', []);
+  summary.getCell('A2').value =
+    'Cost = division tab subtotal. Markup = yellow, per division. Total = Cost x (1 + Markup). Cash allowances are added AFTER markup. HST extra, not shown. Bonds and general conditions are in Div 01.';
+  summary.getCell('A2').alignment = { wrapText: true, vertical: 'top' };
+  summary.mergeCells('A2:F2');
+  summary.getRow(2).height = 30;
+  summary.columns = [{ width: 52 }, { width: 16 }, { width: 9 }, { width: 15 }, { width: 16 }, { width: 70 }];
+  summary.getRow(4).values = ['Division', 'Cost $', 'Markup', 'Markup $', 'Total $', 'Comment'];
+  fillRow(summary, 4, 1, 6, COLOR.header, true);
   summary.views = [{ state: 'frozen', ySplit: 4 }];
+  const money = (r: number) => ['B', 'D', 'E'].forEach((c) => (summary.getCell(`${c}${r}`).numFmt = MONEY));
   let r = 5;
-  for (const { division, ref } of subtotals) {
+  for (const { division, ref, types } of subtotals) {
     summary.getCell(`A${r}`).value = divisionTitle(division);
     summary.getCell(`B${r}`).value = { formula: ref };
     summary.getCell(`C${r}`).value = 0.2;
     summary.getCell(`C${r}`).fill = solid(COLOR.input);
-    summary.getCell(`C${r}`).numFmt = '0%';
+    summary.getCell(`C${r}`).numFmt = PCT;
     summary.getCell(`D${r}`).value = { formula: `E${r}-B${r}` };
     summary.getCell(`E${r}`).value = { formula: `B${r}*(1+C${r})` };
-    for (const c of ['B', 'D', 'E']) summary.getCell(`${c}${r}`).numFmt = MONEY;
+    summary.getCell(`F${r}`).value = `${types} takeoff type${types === 1 ? '' : 's'} from Takeoff AI`;
+    money(r);
     r++;
   }
-  const t = r;
-  summary.getCell(`A${t}`).value = 'Construction subtotal (all divisions, markup included)';
-  if (subtotals.length) {
-    summary.getCell(`B${t}`).value = { formula: `SUM(B5:B${t - 1})` };
-    summary.getCell(`C${t}`).value = { formula: `IF(B${t}=0,0,E${t}/B${t}-1)` };
-    summary.getCell(`D${t}`).value = { formula: `SUM(D5:D${t - 1})` };
-    summary.getCell(`E${t}`).value = { formula: `SUM(E5:E${t - 1})` };
-  }
-  summary.getCell(`C${t}`).numFmt = '0.0%';
-  for (const c of ['B', 'D', 'E']) summary.getCell(`${c}${t}`).numFmt = MONEY;
-  summary.getRow(t).font = { bold: true };
-  summary.getRow(t).border = { top: { style: 'thin' } };
+  const st = r;
+  const d1 = Math.max(5, st - 1);
+  summary.getCell(`A${st}`).value = 'Construction subtotal (markup included)';
+  summary.getCell(`B${st}`).value = subtotals.length ? { formula: `SUM(B5:B${d1})` } : 0;
+  summary.getCell(`C${st}`).value = { formula: `IF(B${st}=0,0,E${st}/B${st}-1)` };
+  summary.getCell(`C${st}`).numFmt = PCT;
+  summary.getCell(`D${st}`).value = subtotals.length ? { formula: `SUM(D5:D${d1})` } : 0;
+  summary.getCell(`E${st}`).value = subtotals.length ? { formula: `SUM(E5:E${d1})` } : 0;
+  money(st);
+  fillRow(summary, st, 1, 6, COLOR.subtotal, true);
+
+  r = st + 2;
+  summary.getCell(`A${r}`).value = 'CASH ALLOWANCES - carried AFTER markup at face value unless a markup is set';
+  summary.getCell(`A${r}`).font = { bold: true };
+  r++;
+  // No allowances yet: the tender's table goes in above this line (insert rows).
+  const at = r;
+  summary.getCell(`A${at}`).value = 'Total cash allowances';
+  summary.getCell(`B${at}`).value = 0;
+  summary.getCell(`D${at}`).value = { formula: `E${at}-B${at}` };
+  summary.getCell(`E${at}`).value = 0;
+  money(at);
+  fillRow(summary, at, 1, 6, COLOR.subtotal);
+  const ct = at + 1;
+  summary.getCell(`A${ct}`).value = 'Contingencies stipulated by the tender documents';
+  summary.getCell(`B${ct}`).value = 0;
+  summary.getCell(`C${ct}`).value = 0;
+  summary.getCell(`C${ct}`).numFmt = PCT;
+  summary.getCell(`D${ct}`).value = { formula: `E${ct}-B${ct}` };
+  summary.getCell(`E${ct}`).value = { formula: `B${ct}*(1+C${ct})` };
+  money(ct);
+  const tb = ct + 2;
+  summary.getCell(`A${tb}`).value = 'TOTAL BASE BID (excl. HST)';
+  summary.getCell(`D${tb}`).value = { formula: `D${st}+D${at}+D${ct}` };
+  summary.getCell(`E${tb}`).value = { formula: `E${st}+E${at}+E${ct}` };
+  money(tb);
+  fillRow(summary, tb, 1, 6, COLOR.totalRow, true);
+  summary.getCell(`E${tb}`).fill = solid(COLOR.total);
+
+  // Assumptions, Pricing Sources and Action List, as the bid workbook has them.
+  const unscaledSheets = project.sheets.filter((x) => !x.metersPerPoint && project.measurements.some((m) => m.sheetId === x.id)).map((x) => x.name);
+  const repeated = project.sheets.filter((x) => sheetRepeat(x) > 1).map((x) => `${x.name} ×${sheetRepeat(x)}`);
+  const heightTypes = project.types.filter((t) => rows.has(t.id) && pricedByHeight(t) && t.height > 0);
+  const lu = project.units === 'metric' ? 'm' : 'ft';
+  writeList(wb.addWorksheet(sheetName('Assumptions', used)), 'Assumptions', [
+    `Quantities are measured in Takeoff AI from the drawing set, in ${project.units} units (${project.units === 'metric' ? 'M, M2, EA' : 'LF, SF, EA'}).`,
+    'Measured qty (column F) is as drawn on each sheet, times the sheet’s repeat count for typical floors.',
+    ...(heightTypes.length
+      ? [`Linear types priced by area use their type height (column H): ${heightTypes.map((t) => `${t.name} ${t.height} ${lu}`).join('; ')}.`]
+      : []),
+    ...(repeated.length ? [`Typical floors counted more than once: ${repeated.join(', ')}.`] : []),
+  ]);
+  writeList(wb.addWorksheet(sheetName('Pricing Sources', used)), 'Pricing Sources', []);
+  const unassigned = project.types.filter((t) => rows.has(t.id) && !t.division?.trim()).map((t) => t.name);
+  const formulaErrors = typeTotals(project).flatMap((tt) => (tt.vars.N ? tt.items.filter((i) => i.error).map((i) => `${tt.type.name}: ${i.name}`) : []));
+  writeList(wb.addWorksheet(sheetName('Action List', used)), 'Action List', [
+    'Enter material and labour rates (or a sub’s price per GRP group) on each division tab; set markups on the Bid Summary.',
+    ...(unscaledSheets.length ? [`Takeoffs on sheets with no scale are not counted: ${unscaledSheets.join(', ')}. Set their scale and export again.`] : []),
+    ...(unassigned.length ? [`Types with no division (on the Unassigned tab): ${unassigned.join(', ')}.`] : []),
+    ...(formulaErrors.length ? [`Assembly formulas with errors (Assembly Materials tab): ${formulaErrors.join('; ')}.`] : []),
+  ]);
 
   // Material breakdown from each type's assembly.
   const materials = wb.addWorksheet(sheetName('Assembly Materials', used));

@@ -3,7 +3,8 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useS
 import { diffProjects, type ActivityEvent } from './activity';
 import { AiAssembliesDialog } from './components/AiAssembliesDialog';
 import { AiSettingsDialog } from './components/AiSettingsDialog';
-import { askConfirm, askText, DialogHost, notify } from './components/Dialogs';
+import { askConfirm, askText, askTextChoice, DialogHost, notify } from './components/Dialogs';
+import { copyName, duplicateProjectData } from './duplicate';
 import { Icon, type IconName } from './components/Icons';
 import { Inspector, type InspectorTab } from './components/Inspector';
 import { Menu, Popover } from './components/Popover';
@@ -56,7 +57,7 @@ import { hasSheet, keepSheet, renderSheet as renderSheetBitmap } from './sheetBi
 import { get as idbGet, set as idbSet } from 'idb-keyval';
 import { buildGraph, definitionsOf, type DrawingGraph, type Link, type Place } from './graph/graph';
 import { entries, norm, type Entry } from './smart/index';
-import { defaultTypes, filesOf, newId, newProject, type SpecDoc, type Kind, type Measurement, type Project, type Pt, type Sheet, type TakeoffType, type Units } from './model';
+import { defaultTypes, newId, newProject, type SpecDoc, type Kind, type Measurement, type Project, type Pt, type Sheet, type TakeoffType, type Units } from './model';
 import { openPdf, type PDFDocumentProxy, type PDFPageProxy } from './pdf';
 import { measurementVars, primaryOf, primaryUnit, sheetRepeat, typeTotals, type TypeTotals } from './quantities';
 import { clearStarterTypes, deleteProject, listProjects, type ProjectSummary, loadActivity, loadCurrentProject, deletePdf, loadPdf, loadProjectById, loadStarterTypes, persistStorage, saveActivity, savePdf, saveProject, saveStarterTypes, setStorageHooks, getSyncMark, setSyncMark } from './storage';
@@ -79,7 +80,7 @@ import { linesIn, onSheet, readNumber, readTitle, relativeBox, type Box } from '
 import { SheetNumbersDialog, type SheetNumberRow } from './components/SheetNumbersDialog';
 import { SymbolCountDialog, type SymbolChoice } from './components/SymbolCountDialog';
 import { symbolBoxAt, visibleInk, type SymbolTally } from './fill/autoSymbols';
-import { formatQty, lengthUnit, toLength } from './units';
+import { formatQty, lengthUnit, projectInUnits, toLength, typeInUnits, withUnitLabels } from './units';
 import { sheetsOf } from './automate/sheets';
 import { PALETTE, type SetAccess } from './automate/set';
 import { layerNames } from './layers';
@@ -170,6 +171,10 @@ export function App() {
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [page, setPage] = useState<PDFPageProxy | null>(null);
   const [activeTypeId, setActiveTypeId] = useState<string | null>(null);
+  /** Types taken off together with the active one (⌘- or Shift-clicked, measured the same way). */
+  const [partnerTypeIds, setPartnerTypeIds] = useState<string[]>([]);
+  // A different active type (picked, made, deleted, another project) starts on its own.
+  useEffect(() => setPartnerTypeIds([]), [activeTypeId]);
   const [editingTypeId, setEditingTypeId] = useState<string | null>(null);
   /** The type as it was when its editor opened, so Cancel can put it back. */
   const editSnapshot = useRef<{ id: string; json: string } | null>(null);
@@ -179,6 +184,25 @@ export function App() {
   }, [editingTypeId]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** Drawing files folded shut in the sheet list. */
+  // The side panels can be folded away for more drawing; remembered on this computer.
+  const [folded, setFolded] = useState<{ left: boolean; right: boolean }>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('takeoff-ai:folded-panes') ?? '{}') as { left?: unknown; right?: unknown };
+      return { left: v.left === true, right: v.right === true };
+    } catch {
+      return { left: false, right: false };
+    }
+  });
+  const togglePane = (side: 'left' | 'right') =>
+    setFolded((f) => {
+      const next = { ...f, [side]: !f[side] };
+      try {
+        localStorage.setItem('takeoff-ai:folded-panes', JSON.stringify(next));
+      } catch {
+        // Storage blocked: folding still works for this visit.
+      }
+      return next;
+    });
   const [collapsedDocs, setCollapsedDocs] = useState<Set<string>>(new Set());
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   /** The "Move to group" menu open for a type, anchored to its button. */
@@ -302,9 +326,12 @@ export function App() {
 
   // Load the saved project, its PDFs and its activity log.
   /** Opens a project: its drawings, its history, a fresh undo stack. */
-  const openProjectState = useCallback(async (p: Project) => {
+  const openProjectState = useCallback(async (opening: Project) => {
     // The last project's activity, still waiting to be written, goes first.
     await flushActivityRef.current();
+    // Item units from the other system (a type made in an imperial project showing "ft" in a
+    // metric one) are relabelled to the project's units; quantities don't change.
+    const p = withUnitLabels(opening);
     const opened = new Map<string, PDFDocumentProxy>();
     for (const doc of p.docs) {
       const data = await loadPdf(doc.id);
@@ -1055,6 +1082,10 @@ export function App() {
     commit((p) => ({ ...p, types: p.types.map((t) => (t.id === type.id ? type : t)) }), 'Edit type', `type:${type.id}`);
 
   const activeType = project.types.find((t) => t.id === activeTypeId) ?? null;
+  // Only types that still exist and are measured like the active one (count, length or area).
+  const partnerTypes = activeType ? project.types.filter((t) => t.id !== activeType.id && t.kind === activeType.kind && partnerTypeIds.includes(t.id)) : [];
+  /** One takeoff, and the same geometry for each type taken off with it. */
+  const withPartners = <M extends Measurement>(m: M): M[] => [m, ...partnerTypes.map((t) => ({ ...m, id: newId(), typeId: t.id }))];
   const editingType = project.types.find((t) => t.id === editingTypeId) ?? null;
   const editingDirty = !!editingType && editSnapshot.current?.id === editingType.id && JSON.stringify(editingType) !== editSnapshot.current.json;
   const selected = project.measurements.find((m) => m.id === selectedId) ?? null;
@@ -1489,16 +1520,7 @@ export function App() {
       );
       if (!ok) return;
     }
-    const f = units === 'imperial' ? 1 / 0.3048 : 0.3048;
-    const conv = (v: number | undefined) => (v === undefined ? v : Math.round(v * f * 1000) / 1000);
-    commit(
-      (q) => ({
-        ...q,
-        units,
-        types: q.types.map((t) => ({ ...t, height: conv(t.height) ?? 0, width: conv(t.width), depth: conv(t.depth), thickness: conv(t.thickness) })),
-      }),
-      'Units',
-    );
+    commit((q) => projectInUnits(q, units), 'Units');
     setToast({ text: `Project now in ${units}`, undo: true });
   }
 
@@ -1539,23 +1561,33 @@ export function App() {
   }
 
   /**
-   * A copy of the open project to change separately (a bid alternate, another option):
-   * its drawings are copied too, so deleting one project never takes the other's.
+   * A copy of the open project to change separately (a bid alternate, another option), named
+   * first, with or without its takeoffs. Its drawings are copied too, so deleting one project
+   * never takes the other's. The original is only read, never written.
    */
   async function duplicateProject() {
+    const p = projectRef.current!;
+    const answer = await askTextChoice('Duplicate this project', {
+      initial: copyName(p.name, new Set((await listProjects()).map((x) => x.name))),
+      hint: 'The copy’s name. You can rename it any time from Projects.',
+      choices: [
+        { value: 'with', label: 'With takeoffs', hint: 'Everything: drawings, scales, types and every takeoff.' },
+        { value: 'without', label: 'Without takeoffs', hint: 'Drawings, specs, scales and takeoff types, ready to measure again.' },
+      ],
+      confirmLabel: 'Duplicate',
+    });
+    if (!answer) return;
     setBusy('Duplicating the project…');
     try {
       await flush();
-      const p = projectRef.current!;
-      const names = new Set((await listProjects()).map((x) => x.name));
-      let name = `${p.name} (copy)`;
-      for (let n = 2; names.has(name); n++) name = `${p.name} (copy ${n})`;
-      const docIds = new Map(filesOf(p).map((d) => [d.id, newId()]));
+      const from = projectRef.current!;
+      const withTakeoffs = answer.choice !== 'without';
+      const { copy, pdfIds } = duplicateProjectData(from, { name: answer.text.trim() || copyName(from.name, new Set()), withTakeoffs });
       // Storage writes don't throw (they're made safe for private windows), so each copy is
       // read back: a full disk must not leave a copy with blank sheets.
       const written: string[] = [];
-      for (const [from, to] of docIds) {
-        const data = await loadPdf(from);
+      for (const [fromId, to] of pdfIds) {
+        const data = await loadPdf(fromId);
         if (!data) continue;
         await savePdf(to, data);
         if (!(await loadPdf(to))) {
@@ -1564,23 +1596,35 @@ export function App() {
         }
         written.push(to);
       }
-      const copy: Project = {
-        ...p,
-        id: newId(),
-        name,
-        docs: p.docs.map((d) => ({ ...d, id: docIds.get(d.id)! })),
-        ...(p.specs ? { specs: p.specs.map((d) => ({ ...d, id: docIds.get(d.id)!, ...(d.book ? { book: { ...d.book, docId: docIds.get(d.id)!, sections: d.book.sections.map((x) => ({ ...x, docId: docIds.get(d.id)! })) } } : {}) })) } : {}),
-        sheets: p.sheets.map((x) => ({ ...x, docId: docIds.get(x.docId) ?? x.docId })),
-      };
       await saveProject(copy);
-      await saveActivity(copy.id!, activityRef.current);
+      // The history goes with the takeoffs; a copy without them starts a history of its own.
+      await saveActivity(copy.id!, withTakeoffs ? activityRef.current : []);
       await openProjectState(copy);
-      setToast({ text: `Opened ${name}. The original is unchanged.`, undo: false });
+      setToast({ text: `Opened ${copy.name}${withTakeoffs ? '' : ', without takeoffs'}. The original is unchanged.`, undo: false });
     } catch (e) {
       setToast({ text: `Something went wrong: ${e instanceof Error ? e.message : String(e)}`, undo: false });
     } finally {
       setBusy(null);
     }
+  }
+
+  /** Renames a project, open or not; on the desktop app its folder follows the name. */
+  async function renameProject(id: string) {
+    const open = projectRef.current;
+    const target = id === open?.id ? open : await loadProjectById(id);
+    if (!target) return;
+    const name = (await askText('Rename project', { initial: target.name }))?.trim();
+    if (!name || name === target.name) return;
+    if (id === open?.id) commit((q) => ({ ...q, name }), 'Rename project');
+    else {
+      // Only the name changes: the stored project is read fresh and written back with it.
+      const fresh = await loadProjectById(id);
+      if (!fresh) return;
+      await saveProject({ ...fresh, name });
+      // Saving marks a project as the one to open next time: that stays the open one.
+      if (open) await saveProject(open);
+    }
+    setToast({ text: `Renamed to ${name}`, undo: id === open?.id });
   }
 
   async function removeProject(id: string) {
@@ -1731,7 +1775,9 @@ export function App() {
     return 'saved';
   }
 
-  const workbookName = () => `${projectRef.current!.name.replace(/[^\w\- ]+/g, '').trim() || 'takeoff'} - takeoff.xlsx`;
+  /** Named as the bid workbooks are: "<project> - Takeoff by Division <date>.xlsx". */
+  const workbookName = () =>
+    `${projectRef.current!.name.replace(/[^\w\- ]+/g, '').trim() || 'takeoff'} - Takeoff by Division ${new Date().toISOString().slice(0, 10)}.xlsx`;
 
   async function exportExcel() {
     setBusy('Building the Excel file…');
@@ -1758,13 +1804,19 @@ export function App() {
     }
     const p = projectRef.current!;
     const have = new Set(p.types.map((t) => t.name));
-    const types = from.types.filter((t) => !have.has(t.name)).map((t) => ({ ...t, id: newId(), items: t.items.map((it) => ({ ...it, id: newId() })) }));
+    // Heights, sizes and item units come across in this project's units.
+    const types = from.types
+      .filter((t) => !have.has(t.name))
+      .map((t) => typeInUnits({ ...t, id: newId(), items: t.items.map((it) => ({ ...it, id: newId() })) }, from.units, p.units));
     if (!types.length) {
       setToast({ text: `This project already has every type in ${from.name}.`, undo: false });
       return;
     }
     if (from.units !== p.units) {
-      const ok = await askConfirm(`${from.name} measures in ${from.units} units and this project in ${p.units}. Heights and formulas are copied as they are. Copy the types anyway?`, { confirmLabel: 'Copy types' });
+      const ok = await askConfirm(
+        `${from.name} measures in ${from.units} units and this project in ${p.units}. Heights, sizes and units convert to ${p.units}; numbers typed into material formulas (like a stud spacing) stay as they are, so check those. Copy the types?`,
+        { confirmLabel: 'Copy types' },
+      );
       if (!ok) return;
     }
     commit((q) => ({ ...q, types: [...q.types, ...types] }), 'Import types');
@@ -2087,7 +2139,7 @@ export function App() {
       return;
     }
     const m = { id: newId(), sheetId: sheet.id, typeId: activeType.id, points: line, holes: [] };
-    commit((p) => ({ ...p, measurements: [...p.measurements, m] }), 'Trace line');
+    commit((p) => ({ ...p, measurements: [...p.measurements, ...withPartners(m)] }), 'Trace line');
     setSelectedId(m.id);
     setToast({ text: 'Traced the line', undo: true, action: { label: 'Every line like this', run: () => void measureAllLike(at, reach, m.id) } });
   }
@@ -2344,7 +2396,7 @@ export function App() {
         return;
       }
       const added = fresh.map((f) => ({ id: newId(), sheetId: sheet.id, typeId: activeType.id, points: [f.at], holes: [] }));
-      commit((p) => ({ ...p, measurements: [...p.measurements, ...added] }), 'Count symbols');
+      commit((p) => ({ ...p, measurements: [...p.measurements, ...added.flatMap(withPartners)] }), 'Count symbols');
       const typeId = activeType.id;
       setToast({
         text: `Counted ${added.length} ${activeType.name.split(' – ')[0]}${found.length > added.length ? ` (${found.length - added.length} already counted)` : ''}`,
@@ -2868,11 +2920,27 @@ export function App() {
   const addMeasurement = (points: Pt[], openings?: number) => {
     if (!sheet || !activeType) return;
     const m = { id: newId(), sheetId: sheet.id, typeId: activeType.id, points, holes: [], ...(openings ? { openings } : {}) };
-    commit((p) => ({ ...p, measurements: [...p.measurements, m] }), tool === 'fill' ? 'Fill room' : 'Measure');
+    // Types picked together (⌘- or Shift-click) each get the same takeoff.
+    commit((p) => ({ ...p, measurements: [...p.measurements, ...withPartners(m)] }), tool === 'fill' ? 'Fill room' : 'Measure');
     return m.id;
   };
 
-  const chooseType = (t: TakeoffType) => {
+  const chooseType = (t: TakeoffType, together = false) => {
+    // ⌘- or Shift-click: take this type off together with the active one, when both are
+    // measured the same way; again to drop it.
+    if (together && activeType && t.id !== activeType.id) {
+      if (t.kind !== activeType.kind) {
+        const how = (k: TakeoffType['kind']) => (k === 'area' ? 'area' : k === 'linear' ? 'length' : 'count');
+        setToast({ text: `${t.name} is measured as ${how(t.kind)} and ${activeType.name} as ${how(activeType.kind)}: only types measured the same way can be taken off together.`, undo: false });
+        return;
+      }
+      const ids = partnerTypes.map((x) => x.id);
+      const next = ids.includes(t.id) ? ids.filter((id) => id !== t.id) : [...ids, t.id];
+      setPartnerTypeIds(next);
+      if (next.length) setToast({ text: `Taking off ${next.length + 1} types together: each takeoff goes to all of them.`, undo: false });
+      return;
+    }
+    setPartnerTypeIds([]);
     setActiveTypeId(t.id);
     setSelectedId(null);
     // Its takeoffs stand out on the drawing and in the takeoff list until Esc.
@@ -3026,7 +3094,7 @@ export function App() {
   };
 
   return (
-    <div className="app">
+    <div className={`app${folded.left ? ' left-folded' : ''}${folded.right ? ' right-folded' : ''}`}>
       <ExploreHost open={exploreOpen} onOpenChange={setExploreOpen} liveProject={project} onBuild={()=>setView('build')} onOpenTakeoff={s=>{setView('drawings');follow([{sheetId:s.id,box:[0,0,s.width,s.height],label:s.name}],s.name);}} />
       <header className="titlebar">
         <input
@@ -3041,6 +3109,15 @@ export function App() {
           }}
         />
         <div className="tb-left">
+          <button
+            className="icon-button small pane-toggle"
+            onClick={() => togglePane('left')}
+            aria-pressed={!folded.left}
+            aria-label={folded.left ? 'Show sheets and takeoff types' : 'Hide sheets and takeoff types'}
+            title={folded.left ? 'Show the sheets and takeoff types panel' : 'Hide the sheets and takeoff types panel'}
+          >
+            <Icon name="panelLeft" />
+          </button>
           <div className="app-mark" aria-hidden="true">
             <svg viewBox="0 0 20 20" width="20" height="20">
               <rect x="1" y="1" width="18" height="18" rx="5" fill="var(--accent)" />
@@ -3182,6 +3259,15 @@ export function App() {
           </button>
           <button ref={moreButton} className="icon-button" onClick={() => setPopover(popover === 'more' ? null : 'more')} aria-label="More" title="More">
             <Icon name="more" />
+          </button>
+          <button
+            className="icon-button pane-toggle"
+            onClick={() => togglePane('right')}
+            aria-pressed={!folded.right}
+            aria-label={folded.right ? 'Show quantities, takeoffs and history' : 'Hide quantities, takeoffs and history'}
+            title={folded.right ? 'Show the quantities, takeoffs and history panel' : 'Hide the quantities, takeoffs and history panel'}
+          >
+            <Icon name="panelRight" />
           </button>
         </div>
       </header>
@@ -3353,7 +3439,11 @@ export function App() {
                     }}
                   >
                     {eye([t.id], !!t.hidden, t.name)}
-                    <button className={`source-row ${t.id === activeTypeId ? 'active' : ''}`} onClick={() => chooseType(t)} title={`Take off ${t.name}`}>
+                    <button
+                      className={`source-row ${t.id === activeTypeId || partnerTypes.some((x) => x.id === t.id) ? 'active' : ''}`}
+                      onClick={(e) => chooseType(t, e.metaKey || e.ctrlKey || e.shiftKey)}
+                      title={`Take off ${t.name} · ⌘- or Shift-click another type measured the same way to take both off together`}
+                    >
                       <span className="dot" style={{ background: t.color }} />
                       <span className="row-main">
                         <span className="row-title type-name">{t.name}</span>
@@ -3686,7 +3776,7 @@ export function App() {
                           names === defaultTypes(project.units).map((t) => t.name).join('|') ||
                           (own?.units === project.units && names === own.types.map((t) => t.name).join('|'));
                         const next = own?.units === u && own.types.length ? own.types.map((t) => ({ ...t, id: newId() })) : defaultTypes(u);
-                        commit((p) => ({ ...p, units: u, types: untouched ? next : p.types }), 'Units');
+                        commit((p) => (untouched ? { ...p, units: u, types: next } : projectInUnits(p, u)), 'Units');
                         if (untouched) setActiveTypeId(null);
                       }}
                     >
@@ -4046,6 +4136,7 @@ export function App() {
               void startNewProject(project.units);
             }}
             onDelete={(id) => void removeProject(id)}
+            onRename={renameProject}
             onDuplicate={() => {
               setPopover(null);
               void duplicateProject();
@@ -4642,6 +4733,7 @@ function toolHint(tool: Tool, type: TakeoffType | null, sheet: Sheet | null): st
     case 'measure':
       if (!type) return 'Choose a takeoff type on the left';
       if (type.kind === 'count') return `Click each ${type.name.split(' – ')[0]} to count it`;
+      if (type.kind === 'area') return 'Click points · Double-click or Return to finish · Hold still 2 s, then drag for a rectangle · Esc cancels';
       return 'Click points · Double-click or Return to finish · Shift keeps lines straight · Esc cancels';
     case 'calibrate':
       return 'Click both ends of a dimension you know, then type its length';
@@ -4652,7 +4744,7 @@ function toolHint(tool: Tool, type: TakeoffType | null, sheet: Sheet | null): st
       if (type?.kind !== 'count') return 'Choose a count type on the left';
       return 'Drag a box around one symbol · every copy on this sheet is counted, turned or not';
     case 'cutout':
-      return 'Draw the hole inside the selected area · Double-click or Return to finish';
+      return 'Draw the hole inside the selected area · Double-click or Return to finish · Hold still 2 s, then drag for a rectangle';
     case 'fill':
       if (type?.kind !== 'area') return 'Choose an area type on the left';
       return 'Click inside a room · Shift-click the next space to join it';

@@ -40,11 +40,16 @@ undo/redo, and an activity log of every change.
   door. Ceiling wall angle, track and trim keep the full perimeter `P`.
 - Assemblies: each takeoff type has material lines driven by formulas, e.g.
   studs = `ceil(L / 0.61) + N`, drywall = `2 * A * 1.1`.
-- Live quantities panel and Excel export in the estimator's bid workbook layout:
-  a Bid Summary (cost per division, editable markup, totals) linked to one tab
-  per division with the columns Mark … Notes, blue GROUP rows per subtrade
-  package, imperial pricing formulas, yellow input cells for rates, Height and
-  Incl?, and a subtotal that skips GROUP rows; plus assembly materials and every
+- Live quantities panel and Excel export in the estimator's by-division takeoff
+  layout ("<project> - Takeoff by Division <date>.xlsx"): a Cover, a Bid Summary
+  (cost per division, yellow markup, construction subtotal, cash allowances after
+  markup, tender contingencies, TOTAL BASE BID excl. HST) linked to one tab per
+  division with the columns Mark, Item, Description / basis, Dwg, Spec, Measured
+  qty, Unit, Height, Qty for pricing, Unit, Material, Labour, Unit rate, Incl?,
+  Amount, Notes; blue GRP rows per subtrade package, a subtotal that skips them
+  and a reference block for rows taken out of the price; then Assumptions,
+  Pricing Sources and an Action List. Everything is in the project's own units
+  (M, M2, EA in a metric project; LF, SF, EA in an imperial one); plus assembly materials and every
   measurement, and a Room Finishes sheet (each named room with its area,
   perimeter and floor, base, walls and ceiling types). Each takeoff type has an
   estimate division and subtrade package.
@@ -318,7 +323,14 @@ right. Tools sit in the title bar.
    drawn line (a curb, roof edge, duct run, fence) to measure its whole run in
    that pen, round corners and across dash gaps.
 8. **Cutout** (C): select an area, then draw the hole.
+   With an area type (or Cutout), clicking places boundary points as usual;
+   press and hold still for 2 seconds, then drag, to draw a rectangle instead.
 9. Hover a type on the left to edit (pencil) or delete (bin) it.
+    ⌘- or Shift-click more types measured the same way (count, length or
+    area) to take them off together: each takeoff is added to every one.
+    The panel buttons at the far left and far right of the toolbar fold the
+    sheets / takeoff types panel and the quantities / takeoffs / history panel
+    away for more drawing; the app remembers which are folded.
 10. **More › Save sheet as image…** saves the sheet as a PNG with its takeoffs
     drawn on and a legend of each type's total on that sheet, to send a sub or
     a reviewer what was taken off.
@@ -349,9 +361,13 @@ right. Tools sit in the title bar.
     On a scaled sheet, a swatch whose hatch is dense enough to sample (a stipple)
     also finds the areas hatched like it. Symbols can be counted on every other
     sheet too.
-17. **Duplicate a project** (Projects → Duplicate this project) for a bid
-    alternate: the copy gets its own copy of the drawings, so deleting either
-    project never breaks the other.
+17. **Duplicate a project** (Projects → Duplicate this project…) for a bid
+    alternate: name the copy and pick **with takeoffs** (everything) or
+    **without takeoffs** (drawings, specs, scales and takeoff types, ready to
+    measure again). The copy gets its own copy of the drawings, so deleting
+    either project never breaks the other, and the original is never written.
+    Rename any project with the pencil beside it in Projects (on the desktop
+    app its folder follows the name).
     Site plans often draw plan symbols differently from the legend; those rows
     say so and are counted with Symbols.
 16. **Sample plan:** the welcome screen's *Try a sample plan* draws a small 1:100
