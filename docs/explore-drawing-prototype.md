@@ -67,7 +67,7 @@ inconsistent-transform rejection, preserved identity/quantity, room/cutout/wall
 collision limits and constant-frame lens math. Full suite: 402 tests / 56 files.
 Production build retains the baseline large-chunk warning.
 
-Browser inspection used a read-only copy of the real Kelso project/model plus its
+Browser inspection used a read-only copy of the real Lodge project/model plus its
 architectural PDF. A2.1 reports 17 room takeoffs totalling 547.96 m². Staff Office
 116 is 10.57 m² / 13.36 m perimeter; Staff Room 109 is 56.72 m² / 30.48 m perimeter.
 These are takeoff-derived values, not manually entered UI examples.
@@ -81,7 +81,7 @@ normal launcher and requires the user's saved project and Build It model.
 Ground/second-floor architectural plans anchor the view. Ceilings are a discipline
 layer rather than a walkable floor. Structure, mechanical, electrical and fire
 protection sources are grouped per floor; the searchable library includes all
-project drawings (122 in the Kelso review fixture).
+project drawings (122 in the Lodge review fixture).
 
 Calibrated vector grid labels support reviewed overlay registration, including
 quarter-turn rotations. Ambiguous repeated viewports are rejected. Three matching
@@ -111,7 +111,7 @@ fit, bad-scale and mismatched-point rejection are covered by unit tests. Checked
 480-pixel layout and restored desktop viewport. Runtime error/warning log was empty
 on the integrated review tab after fixes.
 
-Main-app testing used a separately named local QA copy of Kelso, with a real Build
+Main-app testing used a separately named local QA copy of Lodge, with a real Build
 worker output, existing PDFs and drawing text. Original project files were not
 modified. Diagnostic screenshots and copied PDFs remain ignored under diag/.
 
@@ -141,7 +141,7 @@ window tags; calibrated window details provide the opening head datum. The model
 records the resulting span, section, datum, source sheets and issued rough-carpentry
 specification link. All such placement remains inferred and reviewable.
 
-Kelso validation resolves all 14 existing L1/L2 tags on S2.0. Both schedule sizes
+Lodge validation resolves all 14 existing L1/L2 tags on S2.0. Both schedule sizes
 are two 38 x 184 members (combined width 76 mm). The existing takeoff labels copied
 supporting-post descriptions instead; some also carry a Metals classification.
 Explore flags these conflicts and preserves the accepted labels, quantities and
@@ -170,12 +170,12 @@ plans with existing takeoffs, structural schedules and window elevations locally
 
 Validation adds schedule-column/conflict tests, supported-span tests, invalid-shape
 rejection, quantity/identity immutability and stale-review tests. The ignored real
-Kelso audit asserts 14 connected lintels with section and elevation references.
+Lodge audit asserts 14 connected lintels with section and elevation references.
 Private PDFs and project fixtures are excluded from Git.
 
 
 Structural integration verification: 409 tests across 57 files pass; TypeScript and
-production build pass (baseline chunk-size warning remains). The local Kelso audit
+production build pass (baseline chunk-size warning remains). The local Lodge audit
 also executes the complete build pipeline with the same level hints and source
 linework as the app, verifies the 14 resolved records, writes IFC, and uses
 IfcOpenShell to instantiate all 14 IfcBeam/LINTEL meshes. This checks model/export

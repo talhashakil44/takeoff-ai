@@ -8,9 +8,9 @@ Read-only refreshed demos, with **all** scope suggestions accepted in memory:
 
 | Scenario | Prior single-package allowances | Per-level allowances, dry-in off | Per-level allowances, dry-in on |
 | --- | --- | --- | --- |
-| Kelso, start 2026-11-02 | 2027-08-02 | **2027-07-23** | **2027-07-23** |
-| 84 Frederick, documented start | 2025-10-02 | **2025-08-07** | **2025-08-07** (roof/wall evidence incomplete; warning) |
+| Lodge, start 2026-11-02 | 2027-08-02 | **2027-07-23** | **2027-07-23** |
+| Reno, documented start | 2025-10-02 | **2025-08-07** | **2025-08-07** (roof/wall evidence incomplete; warning) |
 
-The equal Kelso dates with the toggle on and off are specific to this run: the dry-in branch becomes part of the driving chain, while the mechanical commissioning branch has the same finish. The gate is present and has dependencies on Kelso's four measured envelope packages and accepted 702.1 m² roof allowance. The 1,236.5 m² Kelso GFA proxy splits across L1 (647.8 m²) and L2 (588.7 m²); floor and crew dependencies remain explicit. Frederick's accepted GFA proxies split across its four recovered levels. These are planning proxies until the trade scope, rates, and actual dry-in date are confirmed.
+The equal Lodge dates with the toggle on and off are specific to this run: the dry-in branch becomes part of the driving chain, while the mechanical commissioning branch has the same finish. The gate is present and has dependencies on Lodge's four measured envelope packages and accepted 702.1 m² roof allowance. The 1,236.5 m² Lodge GFA proxy splits across L1 (647.8 m²) and L2 (588.7 m²); floor and crew dependencies remain explicit. Reno's accepted GFA proxies split across its four recovered levels. These are planning proxies until the trade scope, rates, and actual dry-in date are confirmed.
 
-`MODEL_VERSION` 18 invalidates saved Build output whose setup lacks the toggle and distribution contract. The read-only audit retains all 1,653 Kelso and 2,806 Frederick measurements. Unit tests cover level quantities, same-crew links, matched trade prerequisites, missing-envelope warning and toggle-off behavior.
+`MODEL_VERSION` 18 invalidates saved Build output whose setup lacks the toggle and distribution contract. The read-only audit retains all 1,653 Lodge and 2,806 Reno measurements. Unit tests cover level quantities, same-crew links, matched trade prerequisites, missing-envelope warning and toggle-off behavior.

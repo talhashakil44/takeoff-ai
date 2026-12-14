@@ -41,7 +41,7 @@ describe('drawings at their own scales on one sheet', () => {
     expect(views[0].box[2]).toBeGreaterThanOrEqual(1900);
   });
 
-  it('splits two drawings at different scales that one line runs between (Kelso Addendum 5 S2.0)', () => {
+  it('splits two drawings at different scales that one line runs between (Lodge Addendum 5 S2.0)', () => {
     // An elevator plan at 1:50 beside the main plan at 1:100, a beam line running from one into the other.
     const main = drawing(700, 600, 1400, 800);
     const lift = drawing(150, 1000, 400, 400);
@@ -71,7 +71,7 @@ describe('drawings at their own scales on one sheet', () => {
     expect(measurementVars(m, beam, { ...sheet, metersPerPoint: 0.001 }, 'metric')?.L).toBeCloseTo(0.15, 6);
   });
 
-  it('measures a takeoff in a smaller inset at the inset\'s own scale when the sheet scale was read off the sheet (Kelso S1.0 canopy 1:50 on a 1:100 sheet)', () => {
+  it('measures a takeoff in a smaller inset at the inset\'s own scale when the sheet scale was read off the sheet (Lodge S1.0 canopy 1:50 on a 1:100 sheet)', () => {
     const views = sheetViews(texts, segs, W, H);
     const k100 = (0.0254 / 72) * 100;
     const beam = { kind: 'linear', height: 0 } as TakeoffType;

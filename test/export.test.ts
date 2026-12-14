@@ -8,7 +8,7 @@ const pts = (meters: number) => meters / mpp;
 
 function sampleProject(): Project {
   const p = { ...newProject('metric'), types: defaultTypes('metric') };
-  p.name = 'Kelso test';
+  p.name = 'Lodge test';
   const sheet = (id: string, name: string, scaled = true): Sheet => ({
     id,
     docId: 'd',

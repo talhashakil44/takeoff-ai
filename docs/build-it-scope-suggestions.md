@@ -38,7 +38,7 @@ has a measured element (or, for envelope, a measured roof area) or a saved
 allowance. If the required reference area is
 missing, it returns no suggestion for that trade.
 
-The refreshed 1,653 measurement Kelso demo has 1,236.51 m² recovered gross
+The refreshed 1,653 measurement Lodge demo has 1,236.51 m² recovered gross
 floor area and a 702.065 m² measured slab-on-grade footprint. Its current
 missing trade suggestions are envelope at 702.1 m² / 74 m² per crew-day,
 electrical rough-in and

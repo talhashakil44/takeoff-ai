@@ -73,7 +73,7 @@ export const needsText = (s: Pick<Sheet, 'id' | 'title'>, measured: Set<string>)
   measured.has(s.id) || needsLines(s) || !(s.title ?? '').trim() || /PLAN|ELEVATION|SECTION|SCHEDULE|FOUNDATION|FOOTING/i.test(s.title ?? '');
 
 /**
- * Arcs some CAD exports write as runs of short straight chords (Kelso's door swings and tag
+ * Arcs some CAD exports write as runs of short straight chords (Lodge's door swings and tag
  * ovals) rather than Bézier curves: within one subpath, five or more chords of similar length,
  * each turning a little the same way, are marked as curve pieces.
  */
@@ -192,7 +192,7 @@ export interface DrawingSources {
 
 /**
  * A drawing sheet re-issued inside an addendum or revision file kept with the specifications
- * (Kelso's Addendum 5 attaches Structural Addendum 1: S0.2 to S6.0 on pages 19 to 34). It
+ * (Lodge's Addendum 5 attaches Structural Addendum 1: S0.2 to S6.0 on pages 19 to 34). It
  * supersedes the live sheet it `revises` for Build It's geometry and levels; the takeoffs stay
  * on that sheet (moving them is the user's call).
  */
@@ -253,7 +253,7 @@ export function reissuedSheetOf(
     .map((t) => ({ t, s: live.find((s) => s.name.trim().toUpperCase() === t.str.trim().toUpperCase()) }))
     .filter((x) => x.s)
     .sort((a, b) => b.t.cx + b.t.cy - (a.t.cx + a.t.cy))[0];
-  // A sheet the addendum adds (Kelso's S0.3 schedules): a sheet number in the title block, of a
+  // A sheet the addendum adds (Lodge's S0.3 schedules): a sheet number in the title block, of a
   // discipline the set has at this size.
   const added = hit
     ? null

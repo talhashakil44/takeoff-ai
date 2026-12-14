@@ -24,7 +24,7 @@ no merge or deployment is included.
   the Three.js viewer and IFC export. T junctions, mismatched heights or
   statuses, openings at the corner and non-square turns are left for drawing
   review.
-  Ten Kelso and 17 Frederick joins between separate wall records were recovered
+  Ten Lodge and 17 Reno joins between separate wall records were recovered
   in the current audit. Model cache version is **11** because the geometry
   contract changed.
 - **8, raw `scope:*` labels:** The unsupported full-floor `scope:*` activities
@@ -38,15 +38,15 @@ no merge or deployment is included.
   remains.
 - The full suite passed: **403 tests in 57 files**, including weather float,
   cross-timezone calendar, ambiguous/opening-adjacent corner regressions.
-- The read-only Kelso/Frederick audit and Claude's slim-evidence equivalence
+- The read-only Lodge/Reno audit and Claude's slim-evidence equivalence
   benchmark passed. Source JSON remained byte-identical in the audit; all
-  390 Kelso and 2803 Frederick measured takeoffs remain in the model. The
+  390 Lodge and 2803 Reno measured takeoffs remain in the model. The
   current local source SHA-256 values are
   `3c2562933d1a76a42a0b58b2c8ddf3f584247a4710e43740c7dfb798df9c933e`
   and `620cc8d3e7b9bc4c3ab650ef4279df24e58cb311a27db8704b9a9082efe471e4`.
-- IFC4 schema and geometry validation passed with zero errors, 319 Kelso and
-  2658 Frederick represented shapes. The measured-work schedule dates remain
-  2027-04-30 Kelso completion and 2025-08-07 Frederick substantial performance
+- IFC4 schema and geometry validation passed with zero errors, 319 Lodge and
+  2658 Reno represented shapes. The measured-work schedule dates remain
+  2027-04-30 Lodge completion and 2025-08-07 Reno substantial performance
   under the audit's fixed inputs. These are not complete construction schedules.
 
 The corner fill applies only to supported square turns. Other wall intersections,

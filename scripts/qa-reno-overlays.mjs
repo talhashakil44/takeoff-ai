@@ -1,4 +1,4 @@
-/** Read-only review overlays for the refreshed 84 Frederick demo. Outputs only under diag/. */
+/** Read-only review overlays for the refreshed Reno demo. Outputs only under diag/. */
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -7,11 +7,11 @@ import { createCanvas } from '@napi-rs/canvas';
 GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url).href;
 const root = process.env.BUILD_PROJECTS_ROOT;
 if (!root) throw new Error('Set BUILD_PROJECTS_ROOT to the read-only refreshed demos directory');
-const folder = readdirSync(root).find((n) => n.startsWith('84 Frederick demo'));
-if (!folder) throw new Error('84 Frederick demo missing');
+const folder = readdirSync(root).find((n) => n.startsWith('Reno demo'));
+if (!folder) throw new Error('Reno demo missing');
 const base = join(root, folder);
 const project = JSON.parse(readFileSync(join(base, 'project.json'), 'utf8')).project;
-const out = 'diag/qa-frederick';
+const out = 'diag/qa-reno';
 mkdirSync(out, { recursive: true });
 const colours = { walls: '#ec1c24', rooms: '#00a5ff', unknown: '#8b5cf6', doors: '#ffd000', windows: '#ff8c00', ceilings: '#00a86b', symbols: '#ff00c8', trades: '#bc6c25', demolition: '#c70000', pipes: '#00c6ff' };
 const sheets = project.sheets.filter((s) => !s.superseded && project.measurements.some((m) => m.sheetId === s.id && colours[m.source ?? 'unknown']));

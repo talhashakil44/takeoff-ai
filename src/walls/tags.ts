@@ -111,7 +111,7 @@ export function resolveTags(texts: TagText[], segs: Segment[]): WallTag[] {
     }
     // A box drawn round the text with a tick from the middle of its side, in its own
     // pen, is the tag; a larger outline round it (a section bubble drawn over the tag) whose
-    // corners other lines run from is not (Kelso S1.0 FW-4 under the 6/S1.1 section mark).
+    // corners other lines run from is not (Lodge S1.0 FW-4 under the 6/S1.1 section mark).
     if (best?.area !== undefined) {
       for (const { pen, symbol } of boxes.filter((q) => q.area < best!.area! * 0.8).sort((a, b) => a.area - b.area)) {
         const paths = leadersFrom(symbol, local.filter((s) => s.width === pen), t, index, lines, true);
@@ -148,7 +148,7 @@ export function resolveTags(texts: TagText[], segs: Segment[]): WallTag[] {
         }
       }
     }
-    // A tag written as plain text with an arrow (Dunnville S1-1 "FW-2"): a line from beside the
+    // A tag written as plain text with an arrow (Shop S1-1 "FW-2"): a line from beside the
     // text, through any bends, to an arrowhead.
     if (!best) {
       const path = arrowLeader(t, index, lines, fillIndex, fills);

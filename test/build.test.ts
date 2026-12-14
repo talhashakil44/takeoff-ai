@@ -41,7 +41,7 @@ const sections = [
 ] as unknown as SpecSection[];
 
 describe('build it', () => {
-  it('retains disputed takeoffs as evidence while excluding them from Frederick work quantities', () => {
+  it('retains disputed takeoffs as evidence while excluding them from Reno work quantities', () => {
     const p = project();
     p.units = 'metric';
     p.sheets = [

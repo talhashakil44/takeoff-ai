@@ -417,7 +417,7 @@ export function App() {
     if (!sh || !pdf) return [];
     return segmentsOf(await pdf.getPage(sh.page));
   }, []);
-  // Addendum files kept with the specifications re-issue drawing sheets (Kelso's Addendum 5
+  // Addendum files kept with the specifications re-issue drawing sheets (Lodge's Addendum 5
   // carries the structural set re-issued): Build It reads those pages too.
   const buildRevisions = useMemo<RevisionAccess>(
     () => ({
@@ -1505,7 +1505,7 @@ export function App() {
   async function startNewProject(units: Units) {
     const name = await askText('New project', {
       initial: '',
-      hint: syncFolder ? `Its drawings and takeoffs are kept in a folder with this name in ${folderLabel(syncFolder)}.` : 'The job name, e.g. Kelso Lodge.',
+      hint: syncFolder ? `Its drawings and takeoffs are kept in a folder with this name in ${folderLabel(syncFolder)}.` : 'The job name, e.g. Sample Lodge.',
     });
     if (name === null) return;
     const fresh = await createProjectNamed(name.trim() || 'Untitled project', units);

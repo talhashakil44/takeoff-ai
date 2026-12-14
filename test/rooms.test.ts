@@ -109,7 +109,7 @@ describe('rooms drawn without lineweights', () => {
 });
 
 describe('room tags of any set', () => {
-  // Tags drawn as on 84 Frederick: alphanumeric numbers in small boxes, the name below.
+  // Tags drawn as on Reno: alphanumeric numbers in small boxes, the name below.
   const box = (x: number, y: number, w = 24, h = 11) => {
     const s = (x1: number, y1: number, x2: number, y2: number): Segment => ({ x1, y1, x2, y2, width: 0.3, filled: false });
     return [s(x - w / 2, y - h / 2, x + w / 2, y - h / 2), s(x + w / 2, y - h / 2, x + w / 2, y + h / 2), s(x + w / 2, y + h / 2, x - w / 2, y + h / 2), s(x - w / 2, y + h / 2, x - w / 2, y - h / 2)];

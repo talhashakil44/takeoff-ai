@@ -6,7 +6,7 @@ Based on `claude/integration` at `5023d30`. This branch changes Build It only; i
 
 - Measurements from `structure` and `foundations` enter the structure work package. Structural member names, including Div 06 glulam beams, also enter structure.
 - Site measurements (including Div 32/33) have no building level and no inferred 3D route. A stated run length remains usable without sheet calibration. Their site activity starts after mobilization; the generic site procurement lead is now zero unless a specification requires a submittal.
-- The Kelso structural PDF page 7 (S2.0) says **MAIN FLOOR FRAMING PLAN** and page 8 (S2.1) says **HIGH ROOF FRAMING PLAN**. The existing title-block hint resolver maps those to Level 1 and Roof. S2.1 has no calibrated scale in the saved demo, so counted members can be scheduled on Roof but receive no invented physical geometry.
+- The Lodge structural PDF page 7 (S2.0) says **MAIN FLOOR FRAMING PLAN** and page 8 (S2.1) says **HIGH ROOF FRAMING PLAN**. The existing title-block hint resolver maps those to Level 1 and Roof. S2.1 has no calibrated scale in the saved demo, so counted members can be scheduled on Roof but receive no invented physical geometry.
 
 ## Production review
 
@@ -17,5 +17,5 @@ Based on `claude/integration` at `5023d30`. This branch changes Build It only; i
 ## Verification
 
 - 414 tests and production build pass.
-- The read-only saved-project audit passes for Kelso and Frederick; IFC4 validation reports 319 and 2,658 shapes with zero schema or geometry errors.
-- The saved Kelso demo currently has 390 measurements and does not contain Claude's new `foundations`, `structure`, or `site` measurements. The new routing and production paths are covered by regression tests; the reported 2027-08-04 combined-project finish has not been recalculated from a saved combined takeoff here.
+- The read-only saved-project audit passes for Lodge and Reno; IFC4 validation reports 319 and 2,658 shapes with zero schema or geometry errors.
+- The saved Lodge demo currently has 390 measurements and does not contain Claude's new `foundations`, `structure`, or `site` measurements. The new routing and production paths are covered by regression tests; the reported 2027-08-04 combined-project finish has not been recalculated from a saved combined takeoff here.

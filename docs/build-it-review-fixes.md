@@ -30,7 +30,7 @@ merge or release. Claude's performance and timezone fixes are separately owned.
    generic trade lead assumptions, testing and closeout. It no longer creates
    `scope:*` full-floor work or `longlead:*` switchgear/AHU/glazing/frame packages
    solely from a floor outline. This removes a large unverified portion of the
-   old approximately 13-month Kelso programme. That duration was accepted as
+   old approximately 13-month Lodge programme. That duration was accepted as
    plausible, but it must not be preserved through unsupported work. Missing
    trades and vendor lead times require actual drawing/spec evidence and review.
 2. **Job-specific rules.** An unnamed closed chain of wall runs can establish a
@@ -64,36 +64,36 @@ merge or release. Claude's performance and timezone fixes are separately owned.
 
 ## Current real-project audit
 
-The read-only integration audit uses **2026-11-02** as its reproducible Kelso
+The read-only integration audit uses **2026-11-02** as its reproducible Lodge
 reference start, even though this document was written on October 29.
-Frederick uses its documented 2025-02-24 start. These are measured-work
+Reno uses its documented 2025-02-24 start. These are measured-work
 schedules, not complete construction schedules or contractual compliance
-conclusions. The phase-one date on Frederick is **not evaluated** until zones
+conclusions. The phase-one date on Reno is **not evaluated** until zones
 are mapped.
 
 | Project | Takeoffs retained | Baseline target milestone | Earlier target | Replanned milestone | Recovery changes |
 | --- | ---: | --- | --- | --- | ---: |
-| Kelso | 390/390 | 2027-04-30 completion | 2027-07-01 | 2027-04-30 | 0 |
-| 84 Frederick | 2803/2803 | 2025-08-07 substantial performance | 2025-10-31 | 2025-08-07 | 0 |
+| Lodge | 390/390 | 2027-04-30 completion | 2027-07-01 | 2027-04-30 | 0 |
+| Reno | 2803/2803 | 2025-08-07 substantial performance | 2025-10-31 | 2025-08-07 | 0 |
 
 Source JSON SHA-256 values remain
 `3c2562933d1a76a42a0b58b2c8ddf3f584247a4710e43740c7dfb798df9c933e`
-(Kelso) and
+(Lodge) and
 `620cc8d3e7b9bc4c3ab650ef4279df24e58cb311a27db8704b9a9082efe471e4`
-(Frederick). Local ignored audit artifacts are under `diag/build-acceptance/`.
+(Reno). Local ignored audit artifacts are under `diag/build-acceptance/`.
 
 ## Verification and pending work
 
 - TypeScript, 393 tests in 55 files, production build, real-project audit and
   IFC4 schema/geometry validation passed. The production build still warns
   about large chunks.
-- IFC shape validation saw 319 Kelso and 2658 Frederick shapes, with zero
-  schema or geometry errors. Three previously boxed Kelso structural counts
+- IFC shape validation saw 319 Lodge and 2658 Reno shapes, with zero
+  schema or geometry errors. Three previously boxed Lodge structural counts
   are now unplaced by the generic structural rule; their measurements remain.
 - Claude's finding 1 (large linework reads, worker copies and foreground hash)
   and finding 6 (timezone date parsing) remain Claude-owned and are not
-  validated by this pass. Claude-reported timing was 46 s Kelso versus 4.2 s
-  main, 44 s Frederick, about 80 MB linework and about 0.9 s foreground hash;
+  validated by this pass. Claude-reported timing was 46 s Lodge versus 4.2 s
+  main, 44 s Reno, about 80 MB linework and about 0.9 s foreground hash;
   no independent Mac timing is claimed here.
 - Finding 7: CPM calculates weather at earliest start and reuses that elapsed
   duration in its backward pass. Late dates/float near winter need a separate

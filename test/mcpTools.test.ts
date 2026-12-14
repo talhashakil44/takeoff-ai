@@ -21,7 +21,7 @@ const sheet = (id: string, name: string, extra: Partial<Sheet> = {}): Sheet => (
 function fake(start?: Project) {
   let project: Project | null = start ?? {
     ...newProject('metric'),
-    name: 'Kelso',
+    name: 'Lodge',
     docs: [{ id: 'd1', name: 'A-set.pdf' }],
     sheets: [sheet('s1', 'A2.1', { title: 'Ground Floor Plan' }), sheet('s2', 'A6.1', { title: 'Reflected Ceiling Plan', superseded: true })],
   };
@@ -65,9 +65,9 @@ function fake(start?: Project) {
     texts: async (s) => (s.id === 's1' ? [{ str: 'ROOM 112 RECEIVING', cx: 500, cy: 400, w: 80, h: 6 }, { str: 'W1', cx: 300, cy: 200, w: 10, h: 5 }] : []),
     access: () => ({ page: async () => null, texts: async () => [], segments: async () => null }),
     render: async () => 'iVBORw0KGgo=',
-    exportExcel: async () => '/Users/x/iCloud/Takeoff AI/Kelso (abc)/Exports/Kelso - takeoff.xlsx',
+    exportExcel: async () => '/Users/x/iCloud/Takeoff AI/Lodge (abc)/Exports/Lodge - takeoff.xlsx',
     showSheet: (id) => shown.push(id),
-    projectFolder: async () => '/Users/x/iCloud/Takeoff AI/Kelso (abc)',
+    projectFolder: async () => '/Users/x/iCloud/Takeoff AI/Lodge (abc)',
     maxOpening: () => 3,
   };
   return { ctx, get: () => project!, shown };
@@ -166,11 +166,11 @@ describe('MCP tools', () => {
     const listed = (await runTool(ctx, 'list_projects', {})).structuredContent as { projects: { id: string; open: boolean }[] };
     expect(listed.projects).toHaveLength(2);
     expect(listed.projects.find((p) => p.open)?.id).toBe(get().id);
-    expect(textOf(await runTool(ctx, 'open_project', { project_id: first }))).toMatch(/Opened "Kelso"/);
+    expect(textOf(await runTool(ctx, 'open_project', { project_id: first }))).toMatch(/Opened "Lodge"/);
     const summary = (await runTool(ctx, 'project_summary', {})).structuredContent as { folder: string; sheets_without_scale: string[] };
-    expect(summary.folder).toMatch(/Kelso/);
+    expect(summary.folder).toMatch(/Lodge/);
     expect(summary.sheets_without_scale).toEqual(['A2.1']);
-    expect(textOf(await runTool(ctx, 'export_excel', {}))).toMatch(/Exports\/Kelso - takeoff.xlsx/);
+    expect(textOf(await runTool(ctx, 'export_excel', {}))).toMatch(/Exports\/Lodge - takeoff.xlsx/);
   });
 
   it('asks for a project when none is open', async () => {

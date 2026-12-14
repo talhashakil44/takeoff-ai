@@ -1,4 +1,4 @@
-# Frederick Build It interpretation after takeoff QA (T30)
+# Reno Build It interpretation after takeoff QA (T30)
 
 Read-only comparison on 30 October 2026 against the same refreshed demo project JSON, SHA-256 `97cc7e2265b96d04dea018e591f4d079b25769e6dc2d27d2d48c03fa537419c2` (2,805 measurements after T31 removed one overlapping M102 pipe). The baseline is `claude/integration@81c8d76`; the comparison holds the source project, PDFs, start and setup fixed. The original saved takeoff remains untouched.
 
@@ -10,7 +10,7 @@ Read-only comparison on 30 October 2026 against the same refreshed demo project 
 | Doors/windows, ea | 249 | 198 | −51 |
 | Mechanical trim, ea | 133 | 105 | −28 |
 
-Frederick's earliest finish moves from **2025-08-07** to **2025-07-25**. This is a schedule response to changed planning quantities, not a validated completion forecast. The project has a historical start and unresolved scope findings. Kelso remains **2027-08-25** with its inferred roof-covering area.
+Reno's earliest finish moves from **2025-08-07** to **2025-07-25**. This is a schedule response to changed planning quantities, not a validated completion forecast. The project has a historical start and unresolved scope findings. Lodge remains **2027-08-25** with its inferred roof-covering area.
 
 The model retains all 2,805 source measurements. It records why an item is excluded, keeps a sheet/point source reference, and emits grouped schedule issues with measurement IDs for review. The work activities omit 157 generic room polygons, 51 elevation window marks, 71 A011 egress-diagram demolition traces, 86 unverified `Demo 0` marks, two open/corrupt ceiling areas, and 19 coincident M104/M305 roof marks. The 86 `Demo 0` marks may represent real numbered removals; their labels need reconstruction before they can be scheduled. Rooms remain spatial floor-area context, with no ceiling or floor-finish scope inferred. Elevation windows remain unlevelled review evidence, not extra plan openings.
 

@@ -76,7 +76,7 @@ export async function sheetFromPage(pg: PDFPageProxy, n: number, docId: string, 
 }
 
 /**
- * Sheets holding drawings at different scales (Kelso S2.1: two roof framing plans at 1:100, the
+ * Sheets holding drawings at different scales (Lodge S2.1: two roof framing plans at 1:100, the
  * canopy's at 1:50; S1.0: the 1:50 canopy foundation plan beside the 1:100 plan): each drawing's
  * extent and scale, so takeoffs in them are measured at their own. Sheets with views read are left.
  */

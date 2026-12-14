@@ -23,10 +23,10 @@ Files outside `BuildView.tsx`/`facts.ts` that this branch touches, so concurrent
 ## What changed
 
 **Finding 1: opening Build was slow and edits froze the window.**
-- Only the sheets the model reads are read: plans, elevations, sections, schedules, untitled sheets and every sheet with a takeoff (Kelso 106 of 122, Frederick 53 of 66). Four at a time, with progress in the header ("Reading the drawings… 23 of 106 sheets").
+- Only the sheets the model reads are read: plans, elevations, sections, schedules, untitled sheets and every sheet with a takeoff (Lodge 106 of 122, Reno 53 of 66). Four at a time, with progress in the header ("Reading the drawings… 23 of 106 sheets").
 - Text runs and linework are kept on this computer (IndexedDB, by document and page; linework packed as `Float64Array`). Reopening reads nothing from the PDFs.
 - Lines keep only what Build reads (`x1,y1,x2,y2,width,filled,curve,dashed`); colour, layer and subpath are dropped.
-- The stale check fingerprints the drawing evidence (per sheet: count + sampled positions). Kelso: about 900 ms down to about 7 ms per recompute.
+- The stale check fingerprints the drawing evidence (per sheet: count + sampled positions). Lodge: about 900 ms down to about 7 ms per recompute.
 - The worker gets the drawing evidence once per fingerprint and keeps it. If it restarts or loses it, the build runs here and the next one resends.
 - Opening Build no longer starts reading the whole drawing set into the links graph.
 
@@ -56,23 +56,23 @@ showing a false "Documents changed".
 
 - `npx tsc --noEmit`: clean. `npx vitest run`: 56 files, 397 tests (4 new in `test/buildSources.test.ts`, also
   passing with `TZ` = UTC, Asia/Karachi, America/Toronto, Pacific/Auckland). `npm run build`: passes, same chunk warning.
-- Real projects, read-only, from the original demo exports (Kelso source SHA `addb1245…`, Frederick `620cc8d3…`,
+- Real projects, read-only, from the original demo exports (Lodge source SHA `addb1245…`, Reno `620cc8d3…`,
   unchanged after the run):
-  - `bench/buildModel.test.ts` (Codex's audit) passes with Codex's numbers: Kelso baseline 2027-04-30, Jul 1 target
-    2027-04-30, 0 changes; Frederick baseline 2025-08-07, Oct 31 2025 target 2025-08-07, 0 changes.
+  - `bench/buildModel.test.ts` (Codex's audit) passes with Codex's numbers: Lodge baseline 2027-04-30, Jul 1 target
+    2027-04-30, 0 changes; Reno baseline 2025-08-07, Oct 31 2025 target 2025-08-07, 0 changes.
   - New `bench/buildSources.test.ts`: the reduced, slim evidence builds an identical model, schedule times and
     feasibility to reading every sheet whole (level sheet lists may lose unmeasured notes sheets, which nothing
     reads); stale hash under 150 ms.
-  - IFC: `scripts/validate-build-ifc.py`: Kelso 319 / Frederick 2658 shapes, 0 schema and 0 geometry errors.
+  - IFC: `scripts/validate-build-ifc.py`: Lodge 319 / Reno 2658 shapes, 0 schema and 0 geometry errors.
 - Time until the model shows, production build (`vite preview`), headless Chromium with software WebGL, same script
   for both, from opening the project file to the canvas:
 
 | | Checkpoint `e5ecd0d` | This branch |
 |---|---:|---:|
-| Kelso, first open | 31.1 s | 17.4 s |
-| Kelso, reopen (saved build dropped, rebuilt) | 14.6 s | 2.5 s |
-| Frederick, first open | 29.1 s | 14.9 s |
-| Frederick, reopen (rebuilt) | 7.3 s | 2.3 s |
+| Lodge, first open | 31.1 s | 17.4 s |
+| Lodge, reopen (saved build dropped, rebuilt) | 14.6 s | 2.5 s |
+| Reno, first open | 29.1 s | 14.9 s |
+| Reno, reopen (rebuilt) | 7.3 s | 2.3 s |
 
   The 46 s / 44 s figures in the review were from the Vite dev server; these are production numbers. Not measured on the Mac.
 

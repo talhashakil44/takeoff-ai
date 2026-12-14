@@ -293,7 +293,7 @@ export async function readSpec(
     const s = sections.get(keyOf(t.number));
     if (s && !s.title) s.title = t.title;
   }
-  // Titles the header gives between the project's words: T2025-116 Project Meetings Fall 2024.
+  // Titles the header gives between the project's words: T0000-002 Project Meetings Fall 2024.
   for (const [key, hl] of heads) {
     const s = sections.get(key);
     if (!s || s.title || headPages < 6) continue;

@@ -1,9 +1,9 @@
-# Kelso refreshed-demo takeoff QA (T22)
+# Lodge refreshed-demo takeoff QA (T22)
 
-Reviewed 30 October 2026 against the refreshed `Kelso demo (cf2bcad5)` under
-`.agents-data`. `scripts/qa-kelso-overlays.mjs` renders each non-superseded
+Reviewed 30 October 2026 against the refreshed `Lodge demo (cf2bcad5)` under
+`.agents-data`. `scripts/qa-lodge-overlays.mjs` renders each non-superseded
 source measurement over its sheet PDF at 1 PDF point per pixel. Output is
-ignored under `diag/qa-kelso/`: one PNG per sheet and `index.json` with IDs,
+ignored under `diag/qa-lodge/`: one PNG per sheet and `index.json` with IDs,
 types, points and bounding boxes. Coordinates below are PDF page coordinates
 from the top left, not screen pixels. The script only reads project JSON/PDFs.
 
@@ -102,5 +102,5 @@ claim that every measurement is correct.
   Claude-owned takeoff code or original project data was changed here.
 
 Reproduce: `BUILD_PROJECTS_ROOT=/Users/talhashakeel/dev/takeoff-ai/.agents-data
-node scripts/qa-kelso-overlays.mjs` (Node 24). Open the PNGs and query
-`diag/qa-kelso/index.json` by sheet, type or measurement ID.
+node scripts/qa-lodge-overlays.mjs` (Node 24). Open the PNGs and query
+`diag/qa-lodge/index.json` by sheet, type or measurement ID.

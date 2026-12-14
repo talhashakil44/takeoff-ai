@@ -42,7 +42,7 @@ the new building model.
   them (windows); flood fill at up to 2 px/pt (3 gave the same areas to 0.01 m² at twice the time), hole filling, boundary trace,
   then edges snapped to the drawn lines. First click reads the sheet's operator
   list (~3–6 s), then 0.1–2 s per room.
-- **Room fill wall linework (generalized, tested on 84 Frederick A211-A214):** the sheet's
+- **Room fill wall linework (generalized, tested on Reno A211-A214):** the sheet's
   wall pens are still picked once (`detectWallPens`), but rooms that do not close, or whose
   outline holds another room's tag, are filled again with the next lighter pen that also
   draws in wall-like pairs (`WallModel.lighter`, `settle` in `src/fill/rooms.ts`; the room
@@ -50,15 +50,15 @@ the new building model.
   other's, spans its tag box and name, and at least 60% of its outline runs along a wall
   face (a line with another a wall thickness outside it, or a closed opening:
   `wallFaceShare`); a space that had closed as one with several tags is split only when the
-  parts cover 80% of it (the rest share what is left). This is the Kelso A2.2 retry that was
+  parts cover 80% of it (the rest share what is left). This is the Lodge A2.2 retry that was
   dropped before, now with those guards (219/220 merging and the door-swing triangle are
-  what they reject); Kelso itself was not available to re-check. Room tags placed outside a
+  what they reject); Lodge itself was not available to re-check. Room tags placed outside a
   small room with a leader ending in a dot or arrow (WCs, closets) fill from the leader's
   end (`RoomLabel.seed`). Small closed slanted symbols in the wall pen (keynote triangles,
   diamonds) are left out of the fill's walls (`symbolShapes`); the wall takeoff still gets
   them (`WallModel.symbols`). A211: 13 of 53 tags filled before, 46 rooms (49 tags) now;
   A212-A214 every tag fills with no merges (were 44/47, 38/45, 32/36 with 2, 7, 3 merges).
-- **Wall tag labelling (generalized, tested on 84 Frederick A212/A213):** which codes are
+- **Wall tag labelling (generalized, tested on Reno A212/A213):** which codes are
   wall tags comes from the set itself (`src/walls/setTypes.ts`, read once per drawing file
   by `setTypesOf`): codes listed under wall/partition/furring/foundation headings on an
   assembly types sheet ("Partition (p) Types:") are walls with that kind, codes under
@@ -141,7 +141,7 @@ the new building model.
   Legends are found by heading text ("Legend", "RCP Legend", "Symbols"…), framed or not; each
   row drawn with a symbol (not a tag with a placeholder like 07/w#/A301, not a "see sheet…"
   reference, not a hatch swatch of a surface) is matched by eye, not line by line, because
-  legends are drawn apart from the plan's blocks (84 Frederick: surface light 0.6x, heat
+  legends are drawn apart from the plan's blocks (Reno: surface light 0.6x, heat
   detector 0.78x, exterior sconces 1.56x, heavier pens): candidates are shapes like the
   symbol's body, compared on a small raster at 8 turns (white mask fills ignored, filled parts
   compared on their own, every part must be there both ways, short same-pen lines running out
@@ -212,7 +212,7 @@ the new building model.
     most text shares; wrapped lines (closer than 1.8× text height) join a row;
     each row's graphic is the linework left of the labels in its band.
     Framed swatch → area, long thin → linear, else symbol (exact
-    `matchSymbol` on the sheet, else its tag text, e.g. FH). On the Kelso
+    `matchSymbol` on the sheet, else its tag text, e.g. FH). On the Lodge
     site plan (A1.1) the rows read correctly but plan symbols are different
     blocks from the legend's, so counts there are by tag only (1 hydrant).
   - **Sample set** (`src/samplePlan.ts`, welcome → Try a sample plan): A1.01
@@ -240,10 +240,10 @@ the new building model.
     (swatches sampled with looser minimums, since a swatch at plan scale may
     hold only two grid lines each way; areas named by the room tag inside).
     That found a bug: stipple dots in the wall pen were wall lines; lines
-    under 0.3 pt no longer are (Kelso rooms and walls unchanged).
+    under 0.3 pt no longer are (Lodge rooms and walls unchanged).
   - **Hatch matches** need ≥ 0.45 of the sample's density (was 0.35): A6.1's
     entry stair under an ACT sample was 0.36, real matches 0.56–1.07. Find on
-    all sheets now lists results per sheet to untick before adding (Kelso
+    all sheets now lists results per sheet to untick before adding (Lodge
     millwork pages 44/45 pick up the GWB stipple; they have no scale to compare).
   - Tried and dropped: rejecting gap bridges that cut through a wall (meant for
     tag boxes lined up across rooms on one-pen drawings) changed A2.1 rooms
@@ -307,20 +307,20 @@ the new building model.
     (`folder:rename`, in `pushNow`). The window's close waits for
     `FolderSync.flush()` through `app:flush`/`app:flushed` (8 s cap), and ⌘Q
     still quits. `.versions/` keeps the previous project.json every 10 minutes,
-    50 kept. Workflow e2e: setup, new project folder, Kelso drawings on disk,
+    50 kept. Workflow e2e: setup, new project folder, Lodge drawings on disk,
     rename, edit 0.6 s before quit lands, relaunch.
 - **Sheet numbers from the title block** (`src/sheetNumbers.ts`,
   `SheetNumbersDialog.tsx`): Number sheets (Sheets header, More, the toast after
   adding drawings) marks a box; it is kept as fractions of the sheet and read on
   every sheet (`linesIn` groups text into lines, sideways title blocks too;
   `readNumber` takes the biggest text shaped like a sheet number, captions such
-  as "SHEET NO." stripped). An optional title box fills `Sheet.title`. Kelso: 41
+  as "SHEET NO." stripped). An optional title box fills `Sheet.title`. Lodge: 41
   of 51 read from one box; the rest have no text layer (34–35, 44–51), which
   needs OCR.
 - **Types:** new projects start with no types (`newProject`); only the sample
   gets `defaultTypes`. Height is optional (blank = 0). Wall tags: any type code
   (`TYPE_TAG`, e.g. VS1) counts when its symbol's leader lands on a wall;
-  codes outside `WALL_TAG` are never reported unmatched (Kelso 10.7% → 9.9%,
+  codes outside `WALL_TAG` are never reported unmatched (Lodge 10.7% → 9.9%,
   storefront tags S200A… now take their own length off W2). Materials have a
   "Calculated" picker (per length, per wall area, per area, per perimeter,
   each, custom); new ones follow the type's kind and height.
@@ -355,7 +355,7 @@ the `downloads` capability).
 
 ## Test data (not in the repo; client documents)
 
-- Architectural set for Kelso Glen Eden – West Beginner Lodge (51 sheets, Arch D,
+- Architectural set for Sample Lodge – Sample Lodge (51 sheets, Arch D,
   metric). Plans A2.x at 1:100, verified against dimension strings. Legends:
   A0.2 (EW1–EW7B exterior walls, R1–R3B roofs) and A0.3 (W1–W7D, FR1–FR3, F1–F3).
 - The estimator's real bid takeoff for the same project (consolidated by

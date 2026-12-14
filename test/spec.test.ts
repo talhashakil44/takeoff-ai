@@ -78,8 +78,8 @@ describe('addenda', () => {
   });
 
   it('knows an addendum by its name', () => {
-    expect(addendumNumber('T2025-116 Addendum 4.pdf')).toBe(4);
-    expect(addendumNumber('RFT 082026 - KGE - WBL - CH - Addendum 2.pdf')).toBe(2);
+    expect(addendumNumber('T0000-002 Addendum 4.pdf')).toBe(4);
+    expect(addendumNumber('RFT 000001 - ABC - DEF - CH - Addendum 2.pdf')).toBe(2);
     expect(addendumNumber('ADDENDUM # 4')).toBe(4);
     expect(addendumNumber('Addendum No. 07')).toBe(7);
     expect(addendumNumber('Specifications.pdf')).toBeNull();

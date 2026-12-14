@@ -216,7 +216,7 @@ describe('tag symbols', () => {
     expect(end[0] * MPP).toBeCloseTo(4.5, 2);
   });
 
-  it('follows a plain-text tag\'s arrow: a shoulder from beside the text, a leader, an arrowhead (Dunnville S1-1 "FW-2")', () => {
+  it('follows a plain-text tag\'s arrow: a shoulder from beside the text, a leader, an arrowhead (Shop S1-1 "FW-2")', () => {
     // Text 24 x 7 pt at (940, 213); shoulder from its left end, leader down-left to (910.3, 252.6), arrowhead there.
     const L = (x1: number, y1: number, x2: number, y2: number, width = 0.48, filled = false): Segment => ({ x1, y1, x2, y2, width, filled });
     const leader = [L(925.8, 213.4, 920.6, 213.4), L(920.6, 213.4, 910.3, 252.6)];
@@ -232,7 +232,7 @@ describe('tag symbols', () => {
   });
 
   it('takes the tick off a tag box, not a section bubble drawn over it with a cut line from its side', () => {
-    // Kelso S1.0 FW-4: a box with a tick from the middle of its right side onto the wall at x 4.5,
+    // Lodge S1.0 FW-4: a box with a tick from the middle of its right side onto the wall at x 4.5,
     // and a section bubble (a polyline circle in a finer pen) over it with its cut line running off.
     const box = poly(0.84, [2.6, 2.86], [3.4, 2.86], [3.4, 3.14], [2.6, 3.14], [2.6, 2.86]);
     const tick = poly(0.84, [3.4, 3], [4.5, 3]);

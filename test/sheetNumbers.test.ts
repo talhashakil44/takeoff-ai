@@ -12,7 +12,7 @@ describe('sheet numbers from a box', () => {
 
   it('picks the number out of its caption, and the biggest text', () => {
     const box: [number, number, number, number] = [0, 0, 200, 100];
-    const texts = [t('SHEET NO.', 40, 10, 4), t('A2.1', 60, 40, 14), t('Kelso', 400, 40), t('REV 2', 150, 80, 4)];
+    const texts = [t('SHEET NO.', 40, 10, 4), t('A2.1', 60, 40, 14), t('Lodge', 400, 40), t('REV 2', 150, 80, 4)];
     expect(readNumber(linesIn(texts, box))).toBe('A2.1');
     expect(readNumber(linesIn([t('DWG NO: A-101', 50, 50, 8)], box))).toBe('A-101');
     expect(readNumber(linesIn([t('SHEET', 40, 50, 8), t('M2.01', 90, 50, 8)], box))).toBe('M2.01');

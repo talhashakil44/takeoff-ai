@@ -61,7 +61,7 @@ group('schedules', () => {
     expect(scheduleKind('FAN SCHEDULE')).toBe('other');
   });
 
-  it('reads a one-row schedule under a MARK heading beside another, split at their shared border (Brampton S1.1 PIER SCHEDULE)', () => {
+  it('reads a one-row schedule under a MARK heading beside another, split at their shared border (Arena S1.1 PIER SCHEDULE)', () => {
     const c = (str: string, cx: number, cy: number, h = 6.6): PageText => ({ str, cx, cy, w: str.length * h * 0.6, h });
     const texts: PageText[] = [
       c('FOUNDATION WALL SCHEDULE', 722, 1070, 13.2),

@@ -8,10 +8,10 @@ currently measured and entered scope, not a complete construction estimate.
 
 | Project | Start | Measured / modeled | Schedule milestone | Earliest date | Driving working days |
 | --- | --- | ---: | --- | --- | ---: |
-| Kelso | 2026-11-02 (audit assumption) | 1,526 / 1,526 | Project complete | 2027-07-07 | 178 |
-| 84 Frederick | 2025-02-24 (specified) | 2,806 / 2,806 | Substantial performance | 2025-08-07 | 119 |
+| Lodge | 2026-11-02 (audit assumption) | 1,526 / 1,526 | Project complete | 2027-07-07 | 178 |
+| Reno | 2025-02-24 (specified) | 2,806 / 2,806 | Substantial performance | 2025-08-07 | 119 |
 
-## Kelso driving chain
+## Lodge driving chain
 
 All production rates below are **assumed defaults**. Quantities come from the
 refreshed takeoff; the resulting durations are inferred, not documented trade
@@ -54,13 +54,13 @@ linear component to Level 1 structure.
   so this audit does not replace either default.
 - `setup.allowances` is empty. Missing or untaken scopes add no duration until
   a user enters a quantity and rate. The 2027-07-07 result must not be read as
-  evidence that the entire Kelso project fits in eight months. Current modeled
+  evidence that the entire Lodge project fits in eight months. Current modeled
   work has no electrical rough-in, fire rough-in, flooring, painting, envelope
   or full site grading/paving schedule activities.
 
-## Frederick driving chain
+## Reno driving chain
 
-Frederick's specified start is 2025-02-24. The chain is doors submittal
+Reno's specified start is 2025-02-24. The chain is doors submittal
 preparation (10 assumed days), consultant review (10 assumed), one resubmission
 (15 assumed), fabrication and delivery (40 assumed), then door work on Level 0
 (19 ea / 6 ea per day = 4 days), Level 1 (68 ea = 12 days), Level 2 (53 ea = 9
@@ -76,8 +76,8 @@ BUILD_PROJECTS_ROOT=/Users/talhashakeel/dev/takeoff-ai/.agents-data \
   npx vitest run -c bench/vitest.config.ts bench/buildModel.test.ts
 ```
 
-Input SHA-256: Kelso
+Input SHA-256: Lodge
 `268e7d5262186d9aef1197747978a66ab64a96af856a05a61a26819d46fe6cc6`;
-Frederick `2f626973cbfba3d547a1793ab637e69e9b20a1a6e5abc9f9420ed66b5e699c86`.
+Reno `2f626973cbfba3d547a1793ab637e69e9b20a1a6e5abc9f9420ed66b5e699c86`.
 The ignored `diag/build-acceptance/` directory contains the complete activity
 schedule, critical chains, issues, and IFC output from this audit.

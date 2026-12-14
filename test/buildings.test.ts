@@ -4,8 +4,8 @@ import type { Project } from '../src/model';
 
 describe('buildings', () => {
   it('reads the building from the drawing file name', () => {
-    expect(guessBuilding('VB07_Compiled_Drawings.pdf')).toBe('VB07');
-    expect(guessBuilding('10 - VB06 Drawings - All (22 sh).pdf')).toBe('VB06');
+    expect(guessBuilding('BX07_Compiled_Drawings.pdf')).toBe('BX07');
+    expect(guessBuilding('10 - BX06 Drawings - All (22 sh).pdf')).toBe('BX06');
     expect(guessBuilding('Bldg B - Architectural.pdf')).toBe('Building B');
     expect(guessBuilding('Tower 2 Structural.pdf')).toBe('Tower 2');
     expect(guessBuilding('Architectural.pdf')).toBe('Architectural');
@@ -19,8 +19,8 @@ describe('buildings', () => {
     name: 'p',
     units: 'metric',
     docs: [
-      { id: 'a', name: 'VB06 set.pdf' },
-      { id: 'b', name: 'VB07 set.pdf', building: 'North wing' },
+      { id: 'a', name: 'BX06 set.pdf' },
+      { id: 'b', name: 'BX07 set.pdf', building: 'North wing' },
     ],
     sheets: [sheet('s1', 'a'), sheet('s2', 'b'), { ...sheet('s3', 'b'), building: 'Garage' }],
     types: [type('head', '21 Fire Suppression'), type('door', '08 Openings'), type('misc')],
@@ -28,13 +28,13 @@ describe('buildings', () => {
   } as unknown as Project;
 
   it('groups by the label the estimator set, else the file name; a sheet can differ', () => {
-    expect(project.sheets.map((s) => buildingOf(project, s))).toEqual(['VB06 set', 'North wing', 'Garage']);
+    expect(project.sheets.map((s) => buildingOf(project, s))).toEqual(['BX06 set', 'North wing', 'Garage']);
   });
 
   it('groups quantities by building, then by division', () => {
     const out = quantitySections(project, 'building-division').map((b) => [b.title, b.sections!.map((d) => [d.title, d.totals!.map((t) => `${t.type.id} ${t.vars.N}`)])]);
     expect(out).toEqual([
-      ['VB06 set', [['21 Fire Suppression', ['head 2']]]],
+      ['BX06 set', [['21 Fire Suppression', ['head 2']]]],
       ['North wing', [['08 Openings', ['door 1']], ['21 Fire Suppression', ['head 1']]]],
       ['Garage', [['No division', ['misc 1']]]],
     ]);

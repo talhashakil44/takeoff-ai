@@ -1,4 +1,4 @@
-/** Read-only integration check for the saved Kelso demo plus the three new takeoff passes. */
+/** Read-only integration check for the saved Lodge demo plus the three new takeoff passes. */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
@@ -17,8 +17,8 @@ import type { DrawingLines } from '../src/build/roof';
 import type { DrawingTexts } from '../src/build/building';
 
 const root = process.env.BUILD_PROJECTS_ROOT;
-it.skipIf(!root)('routes Kelso excavation before foundations from an in-memory takeoff', async () => {
-  const folder = readdirSync(root!).find((name) => name.startsWith('Kelso demo'))!;
+it.skipIf(!root)('routes Lodge excavation before foundations from an in-memory takeoff', async () => {
+  const folder = readdirSync(root!).find((name) => name.startsWith('Lodge demo'))!;
   const base = join(root!, folder);
   const file = join(base, 'project.json');
   const before = readFileSync(file);
@@ -60,7 +60,7 @@ it.skipIf(!root)('routes Kelso excavation before foundations from an in-memory t
   const excavation = out.schedule.activities.find((a) => a.id === 'work:site:earthwork');
   const foundation = out.schedule.activities.find((a) => a.id === 'work:structure:fdn');
   mkdirSync('diag/build-acceptance', { recursive: true });
-  writeFileSync('diag/build-acceptance/kelso-earthwork.json', JSON.stringify({
+  writeFileSync('diag/build-acceptance/lodge-earthwork.json', JSON.stringify({
     measurements: project.measurements.length,
     excavation: { quantities: excavation?.quantities, duration: excavation?.duration, deps: excavation?.deps },
     foundation: { quantities: foundation?.quantities, duration: foundation?.duration, deps: foundation?.deps },
@@ -68,7 +68,7 @@ it.skipIf(!root)('routes Kelso excavation before foundations from an in-memory t
     finish: out.schedule.feasibility.earliestFinish,
     chain: out.schedule.feasibility.chain.map((x) => x.id),
   }, null, 2));
-  writeFileSync('diag/build-acceptance/kelso-earthwork.ifc', toIfc({ ...out, project, sections }));
+  writeFileSync('diag/build-acceptance/lodge-earthwork.ifc', toIfc({ ...out, project, sections }));
   console.log('takeoffs', project.measurements.length, 'excavation', excavation?.quantities, 'duration', excavation?.duration,
     'foundation', foundation?.quantities, 'duration', foundation?.duration,
     'finish', out.schedule.feasibility.earliestFinish,

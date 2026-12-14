@@ -405,7 +405,7 @@ export async function automateFoundations(p: Project, access: SetAccess, maxOpen
       const strips = marks.filter((m) => m.kind === 'strip');
       const stripTags = markPlaces(texts, strips);
       const runsByCode = new Map<string, Measurement[]>();
-      // A short run starting at a wall tag is the tag's leader to its wall, not wall (Kelso S1.0 FW-4).
+      // A short run starting at a wall tag is the tag's leader to its wall, not wall (Lodge S1.0 FW-4).
       const fwBoxes = texts.filter((t) => /^FW/i.test(norm(t.str))).map((t) => ({ t, box: [t.cx - t.w / 2, t.cy - t.h / 2, t.cx + t.w / 2, t.cy + t.h / 2] }));
       const nearTag = (q: Pt) =>
         fwBoxes.some(({ t, box }) => Math.hypot(Math.max(0, box[0] - q[0], q[0] - box[2]), Math.max(0, box[1] - q[1], q[1] - box[3])) <= Math.max(16, t.h * 3));
@@ -430,7 +430,7 @@ export async function automateFoundations(p: Project, access: SetAccess, maxOpen
         if (best) pairs.push({ code: norm(f.str), at: [f.cx, f.cy], strip: best.strip, tag: best.at });
       }
       const stripType = (sf: FoundationMark, drawn?: number) => {
-        // Sized by a detail, not W x D (Kelso SF-N: a slab thickening with sloped sides, detail 10/S1.2):
+        // Sized by a detail, not W x D (Lodge SF-N: a slab thickening with sloped sides, detail 10/S1.2):
         // its length is taken, its section is not guessed.
         if (!sf.width && !sf.depth) {
           if (!typeFor.has(`strip:${norm(sf.mark)}`))
@@ -470,7 +470,7 @@ export async function automateFoundations(p: Project, access: SetAccess, maxOpen
         });
       };
       const reach = 4 / k; // a tag sits within about 4 m of its wall
-      // Strip footing tags whose own leader lands on a foundation wall run (Dunnville S1-1: "S/F-5"
+      // Strip footing tags whose own leader lands on a foundation wall run (Shop S1-1: "S/F-5"
       // with an arrow to the footing edge beside the wall, its FW tag a few metres along).
       const stripTexts = texts.filter((t) => strips.some((s) => norm(s.mark) === norm(t.str)));
       const segsHere = stripTexts.length && runsByCode.size ? ((await access.segments(plan)) ?? []) : [];
@@ -523,7 +523,7 @@ export async function automateFoundations(p: Project, access: SetAccess, maxOpen
         }
       }
 
-      // Strip footings tagged on their own, under walls that are not foundation walls (Kelso S1.0: the
+      // Strip footings tagged on their own, under walls that are not foundation walls (Lodge S1.0: the
       // core's masonry walls on SF-1 and SF-N): along the dashed footing edges their arrows land on.
       const own = texts.filter((t) => strips.some((s) => norm(s.mark) === norm(t.str)) && !pairs.some((pr) => Math.hypot(pr.tag[0] - t.cx, pr.tag[1] - t.cy) < 1) && !pointed.has(`${t.cx},${t.cy}`));
       if (own.length) {

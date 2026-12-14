@@ -213,7 +213,7 @@ Drive › Takeoff AI by default; any synced folder works: OneDrive, Dropbox,
 Google Drive). Every project is a folder there:
 
     Takeoff AI/
-      Kelso Lodge (7d01cf89)/
+      Sample Lodge (7d01cf89)/
         project.json      the takeoffs, types, sheets and history
         meta.json         name and last save, for listing
         drawings/*.pdf    the drawings as added

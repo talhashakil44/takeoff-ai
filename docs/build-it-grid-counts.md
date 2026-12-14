@@ -14,7 +14,7 @@ the product at the grid coordinate, its tag point as a property, and no
 invented solid. Counts, production quantities and schedule durations are
 unchanged. Counted braces and lintels remain without physical placement.
 
-On the refreshed 2,098-measurement Kelso demo, 141 of 204 eligible counts
+On the refreshed 2,098-measurement Lodge demo, 141 of 204 eligible counts
 receive locators: **97 on S1.0 and 44 on S2.0**, including 32 S2.0 columns.
 Four S1.0 BP6 tags are farther than 2.5 m from a registered crossing.
 S2.1's 59 columns have no sheet scale or grid registration; their level and
@@ -22,7 +22,7 @@ quantity remain in the model, but Build It does not place them from paper
 coordinates. A model warning lists these 63 unplaced counts. Calibrating and
 registering S2.1 is required before locating them reliably.
 
-The refreshed-demo audit keeps Kelso's earliest finish at 2027-08-05 and
-Frederick's at 2025-08-07. IFC4 validation on the audit exports found 1,309
-Kelso and 2,661 Frederick shapes, with zero schema and geometry errors.
+The refreshed-demo audit keeps Lodge's earliest finish at 2027-08-05 and
+Reno's at 2025-08-07. IFC4 validation on the audit exports found 1,309
+Lodge and 2,661 Reno shapes, with zero schema and geometry errors.
 Original project JSON and PDFs were not modified.

@@ -1,25 +1,25 @@
 # Door swing and wall hosting (T34 and T35)
 
-Reviewed 30 October 2026 on the refreshed demos under `.agents-data`. Frederick has 2,855 saved measurements; Kelso has 2,105. Their project JSON SHA-256 values are listed below. The project JSON and PDFs were read only. T35 uses the linework loader at `claude/integration@ec059dd`, which recognizes Kelso's straight-chord polyline swings before Build It searches for door hosts.
+Reviewed 30 October 2026 on the refreshed demos under `.agents-data`. Reno has 2,855 saved measurements; Lodge has 2,105. Their project JSON SHA-256 values are listed below. The project JSON and PDFs were read only. T35 uses the linework loader at `claude/integration@ec059dd`, which recognizes Lodge's straight-chord polyline swings before Build It searches for door hosts.
 
 Build It now reads door-plan vector linework, reconnects curved chords into quarter-circle swing candidates, and searches within 2 m of each saved door tag. A candidate must have a wall run within 0.4 m of a possible opening midpoint on the same level. The door is snapped to that wall and the arc's PDF box is retained as a second source; the original tag box remains first. Each arc is used at most once. If no swing can be matched, the old 600 mm wall-proximity placement remains provisional and the model raises a review issue. No geometry is invented for an unhosted tag.
 
 | Demo and sheet | Doors | Hosted before T34 | Hosted after T34 | Hosted after T35 | Swing verified after T35 | Still unhosted |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick A211 | 50 | 20 | 30 | 30 | 30 | 20 |
-| Frederick A212 | 38 | 29 | 34 | 34 | 26 | 4 |
-| Frederick A213 | 35 | 26 | 30 | 30 | 29 | 5 |
-| Frederick A214 | 32 | 23 | 28 | 28 | 28 | 4 |
-| Kelso A2.1 | 15 | 15 | 15 | 15 | 13 | 0 |
-| Kelso A2.2 | 18 | 14 | 14 | 16 | 15 | 2 |
-| **Frederick total** | **155** | **98** | **122** | **122** | **113** | **33** |
-| **Kelso total** | **33** | **29** | **29** | **31** | **28** | **2** |
+| Reno A211 | 50 | 20 | 30 | 30 | 30 | 20 |
+| Reno A212 | 38 | 29 | 34 | 34 | 26 | 4 |
+| Reno A213 | 35 | 26 | 30 | 30 | 29 | 5 |
+| Reno A214 | 32 | 23 | 28 | 28 | 28 | 4 |
+| Lodge A2.1 | 15 | 15 | 15 | 15 | 13 | 0 |
+| Lodge A2.2 | 18 | 14 | 14 | 16 | 15 | 2 |
+| **Reno total** | **155** | **98** | **122** | **122** | **113** | **33** |
+| **Lodge total** | **33** | **29** | **29** | **31** | **28** | **2** |
 
-The nine Frederick doors and three Kelso doors hosted only by proximity remain provisional. Kelso A2.1 and A2.2 have no raw Bézier-curve segments; the source loader identifies straight-chord arc runs and exposes 36 swing candidates on each sheet. Build It matched 28 of their 33 saved door tags to a same-sheet swing and wall. Frederick's A211 has 53 detected swing arcs and A212 has 49; its hosting counts did not regress. Detection is deliberately limited to plausible quarter-circle groups, not tag circles. The schedule finish is unchanged: Frederick **2025-08-06**, Kelso **2027-08-25**.
+The nine Reno doors and three Lodge doors hosted only by proximity remain provisional. Lodge A2.1 and A2.2 have no raw Bézier-curve segments; the source loader identifies straight-chord arc runs and exposes 36 swing candidates on each sheet. Build It matched 28 of their 33 saved door tags to a same-sheet swing and wall. Reno's A211 has 53 detected swing arcs and A212 has 49; its hosting counts did not regress. Detection is deliberately limited to plausible quarter-circle groups, not tag circles. The schedule finish is unchanged: Reno **2025-08-06**, Lodge **2027-08-25**.
 
 ## Unhosted saved door measurement IDs
 
-### Frederick
+### Reno
 
 Project JSON SHA-256: `84ac0c87482e2afeabc99dc251fb6d216f7ac894f2b4168b2f7e15b198c0825d` (2855 measurements).
 
@@ -31,7 +31,7 @@ Project JSON SHA-256: `84ac0c87482e2afeabc99dc251fb6d216f7ac894f2b4168b2f7e15b19
 
 **A214 (4):** `dcee9be8-d19e-4417-9dad-9bf236e5f7d6`, `4881032b-48c1-435c-99e4-c9354b50c09e`, `00653c0e-1f58-4e35-87a9-e0ba9544ab43`, `0251d443-aa0b-4eaa-9ca7-c95688fb1cef`.
 
-### Kelso
+### Lodge
 
 Project JSON SHA-256: `ea9f01c96a9f0eb7e2765704ae13e52b61700a6dd82a925ddbddd3e4d96c0f8b` (2105 measurements).
 

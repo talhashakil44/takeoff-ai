@@ -140,7 +140,7 @@ export const TOOL_DEFS: ToolDef[] = [
     name: 'create_project',
     title: 'Create project',
     description: 'Creates a new, empty project and opens it. It gets its own folder in the projects folder once it has drawings.',
-    inputSchema: obj({ name: str('Project name, e.g. "Kelso Chalet - Halton Parks"'), units: str('metric (m, m²) or imperial (ft, SF)', { enum: ['metric', 'imperial'] }) }, ['name']),
+    inputSchema: obj({ name: str('Project name, e.g. "Hillside Chalet - Parks Authority"'), units: str('metric (m, m²) or imperial (ft, SF)', { enum: ['metric', 'imperial'] }) }, ['name']),
   },
   {
     name: 'project_summary',
@@ -426,7 +426,7 @@ export const TOOL_DEFS: ToolDef[] = [
     name: 'set_3d_model_info',
     title: '3D model: title and origin',
     description: 'Names the model and records what its 0,0,0 is on the drawings.',
-    inputSchema: obj({ title: str('e.g. "Dunnville Park Shop"'), origin: str('e.g. "grid 1/A at ground floor FFE 178.30"'), built_by: str('Who built it (e.g. Claude, ChatGPT)') }),
+    inputSchema: obj({ title: str('e.g. "Sample Shop"'), origin: str('e.g. "grid 1/A at ground floor FFE 178.30"'), built_by: str('Who built it (e.g. Claude, ChatGPT)') }),
   },
   {
     name: 'view_3d_model',

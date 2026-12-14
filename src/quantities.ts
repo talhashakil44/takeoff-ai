@@ -57,7 +57,7 @@ export function formulaVars(vars: Vars, type: TakeoffType): Record<string, numbe
  * with anything that turns a takeoff's points into metres, so all agree.
  */
 export function measurementScale(m: Pick<Measurement, 'points'>, sheet: Sheet): number | null {
-  // An inset drawn at its own scale (Kelso S1.0's 1:50 canopy foundation plan on a 1:100 sheet)
+  // An inset drawn at its own scale (Lodge S1.0's 1:50 canopy foundation plan on a 1:100 sheet)
   // gives its scale when the sheet's was read off the sheet (detected, or checked by the user),
   // not preset or calibrated by hand, and the inset is under half the size of the sheet's main
   // drawing (two drawings side by side, a key plan beside a site plan, are not insets).

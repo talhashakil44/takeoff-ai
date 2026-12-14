@@ -32,7 +32,7 @@ For visual acceptance, open the snapshot against its original PDFs; check grid
 registration, footprints and local vertical datums in both 2D and 3D, including
 unresolved records. Report findings without changing rules to fit this dataset.
 Return the model commit, report, source evidence and visual observations to
-`gpt-explore`. A smoke test on Kelso/Frederick is not a held-out-project pass.
+`gpt-explore`. A smoke test on Lodge/Reno is not a held-out-project pass.
 
 `gridDiagnostics` separates per-sheet detected axes/registration from count-tag
 association. Each point records scale, original tag coordinates, registered

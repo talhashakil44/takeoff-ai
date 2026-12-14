@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bounds, meshOf, shapeProblem } from '../src/scene3d/scene';
 import lodge from '../src/scene3d/sampleLodge';
+import { realNamesIn } from './realNames';
 
 describe('mesh shapes', () => {
   it('draws ready-made triangles and checks them', () => {
@@ -16,7 +17,7 @@ describe('mesh shapes', () => {
     for (const e of lodge.elements) for (const s of e.shapes) expect(shapeProblem(s), e.name).toBeNull();
     const b = bounds(lodge.elements)!;
     expect(b[1]).toBeLessThan(-300); // the road runs ~340 m south to the public road
-    expect(JSON.stringify(lodge)).not.toMatch(/appleby|kelso|glen eden/i);
+    expect(realNamesIn(JSON.stringify(lodge))).toEqual([]);
   });
 });
 

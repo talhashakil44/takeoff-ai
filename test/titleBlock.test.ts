@@ -45,6 +45,6 @@ describe('reading the title block', () => {
   });
 
   it('finds nothing on a sheet with no title block', () => {
-    expect(readTitleBlock([t('VB07 LIFE SAFETY', 900, 900, 30)], W, H)).toEqual({ number: null, title: null });
+    expect(readTitleBlock([t('BX07 LIFE SAFETY', 900, 900, 30)], W, H)).toEqual({ number: null, title: null });
   });
 });

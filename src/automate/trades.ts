@@ -307,7 +307,7 @@ export async function automateTrades(p: Project, access: SetAccess): Promise<Tra
     const d = i.disc === 'P' ? 'M' : i.disc;
     const m = listedBy.get(d) ?? new Map<string, { description: string; light: boolean }>();
     for (const r of scheduleTags(i.texts)) {
-      // Structural wall, floor and roof assemblies are taken as lengths and areas, not counted (Kelso R1, WT-1).
+      // Structural wall, floor and roof assemblies are taken as lengths and areas, not counted (Lodge R1, WT-1).
       if (d === 'S' && /ASSEMBL|\b(WALL|FLOOR|ROOF|SLAB|DECK)S?\b/i.test(r.schedule)) continue;
       if (!m.has(r.code)) m.set(r.code, { description: r.description, light: /LIGHT|LUMINAIRE/i.test(r.schedule) });
     }
@@ -316,7 +316,7 @@ export async function automateTrades(p: Project, access: SetAccess): Promise<Tra
   // Mechanical equipment the electrical schedules list for its connections is the mechanical count's.
   for (const code of listedBy.get('M')?.keys() ?? []) if (!listedBy.get('E')?.get(code)?.light) listedBy.get('E')?.delete(code);
 
-  // Codes another takeoff already has on a sheet (the foundation step's F1 pad footings on Kelso
+  // Codes another takeoff already has on a sheet (the foundation step's F1 pad footings on Lodge
   // S1.0, a code counted by hand): not counted again here under a legend's other meaning for it.
   const codeOf = (name: string) => name.split(/\s+[–-]\s+/)[0].trim().replace(/-/g, '').toUpperCase();
   const typeCode = new Map(p.types.map((t) => [t.id, codeOf(t.name)]));

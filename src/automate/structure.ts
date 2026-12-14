@@ -175,7 +175,7 @@ export function beamSpan(t: PageText, segs: Segment[], maxSpan: number, columns:
   let after = Math.min(piece[1], ...supports.filter((a) => a > at + 2));
   if (!(after - before >= 10 && after - before <= maxSpan)) return null;
   // A cantilever (noted "CANT." at its tag): past the support at one end the line runs on to a
-  // free end with no support, and the beam runs out to it (Kelso S2.1 B2: grid 8 to 9, then the
+  // free end with no support, and the beam runs out to it (Lodge S2.1 B2: grid 8 to 9, then the
   // roof cantilever past 9).
   if (cantilever) {
     // Free: no support out to the line's end, a crossing right at the end being its edge (the roof
@@ -234,7 +234,7 @@ export async function automateStructure(p: Project, access: SetAccess, maxOpenin
   const tagOf = new Map<Measurement, Pt>();
   const counted = members.filter((m) => m.kind !== 'wall');
   const walls = new Map(members.filter((m) => m.kind === 'wall').map((m) => [norm(m.mark), m]));
-  // A shear wall schedule written as one assembly with no mark column (Williamsburg S2.1): the
+  // A shear wall schedule written as one assembly with no mark column (Chapel S2.1): the
   // plans tag its walls SW-1, SW-2; those codes are its walls.
   const shear = [...textsOf.values()].flat().find((t) => /^SHEAR\s*WALL\s+SCHEDULE\b/i.test(t.str.trim()));
 

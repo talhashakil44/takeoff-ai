@@ -71,7 +71,7 @@ describe('room finish schedule', () => {
 });
 
 describe('a wide schedule with grouped headings', () => {
-  // As on 84 Frederick: ROOM over NO. | ROOM NAME, FLOORING over SUBSTRATE | FLOOR | FLOOR
+  // As on Reno: ROOM over NO. | ROOM NAME, FLOORING over SUBSTRATE | FLOOR | FLOOR
   // REMARKS, then BASE, a SUB | FINISH pair under each of NORTH/EAST/SOUTH/WEST WALL, and
   // CEILINGS over MATERIAL | FINISH | HEIGHT. A section line ("Ground Floor") between rows.
   const t = (str: string, cx: number, cy: number): PageText => ({ str, cx, cy, w: str.length * 3.4, h: 5.7 });

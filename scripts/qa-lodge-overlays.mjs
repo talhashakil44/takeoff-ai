@@ -1,4 +1,4 @@
-/** Read-only review overlays for the refreshed Kelso demo. Outputs only under diag/. */
+/** Read-only review overlays for the refreshed Lodge demo. Outputs only under diag/. */
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -7,11 +7,11 @@ import { createCanvas } from '@napi-rs/canvas';
 GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url).href;
 const root = process.env.BUILD_PROJECTS_ROOT;
 if (!root) throw new Error('Set BUILD_PROJECTS_ROOT to the read-only refreshed demos directory');
-const folder = readdirSync(root).find((n) => n.startsWith('Kelso demo'));
-if (!folder) throw new Error('Kelso demo missing');
+const folder = readdirSync(root).find((n) => n.startsWith('Lodge demo'));
+if (!folder) throw new Error('Lodge demo missing');
 const base = join(root, folder);
 const project = JSON.parse(readFileSync(join(base, 'project.json'), 'utf8')).project;
-const out = 'diag/qa-kelso';
+const out = 'diag/qa-lodge';
 mkdirSync(out, { recursive: true });
 const colours = { pipes: '#ed1c24', ducts: '#00a5ff', structure: '#ff9000', foundations: '#e000e0', site: '#00aa4b' };
 const sheets = project.sheets.filter((s) => !s.superseded && project.measurements.some((m) => m.sheetId === s.id && colours[m.source]));

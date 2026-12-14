@@ -1,6 +1,6 @@
 /**
  * How an AI builds a project's 3D model from its drawings with the 3D tools: the workflow that
- * built the Dunnville Park Shop model by hand, written down so any agent can follow it.
+ * built the Sample Shop model by hand, written down so any agent can follow it.
  * Served by the model_3d_instructions tool and sent as the prompt when the app starts an agent.
  */
 import { CATEGORIES, MATERIALS } from './scene';

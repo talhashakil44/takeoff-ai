@@ -21,12 +21,12 @@ import type { Project } from '../src/model';
 
 const root = process.env.BUILD_PROJECTS_ROOT;
 it.skipIf(!root)(
-  'audits Kelso and Frederick without writing to their project folders',
+  'audits Lodge and Reno without writing to their project folders',
   async () => {
     const report = [];
     const output = 'diag/build-acceptance';
     mkdirSync(output, { recursive: true });
-    for (const key of ['Kelso', '84 Frederick']) {
+    for (const key of ['Lodge', 'Reno']) {
       const folder = readdirSync(root!).find((n) => n.startsWith(`${key} demo`));
       expect(folder, `Missing ${key} demo`).toBeTruthy();
       const base = join(root!, folder!);
@@ -57,9 +57,9 @@ it.skipIf(!root)(
         return (await pageTexts(await doc.pdf.getPage(page))).map((t) => t.str).join(' ');
       });
       const input = { project, sections, facts, drawingTexts, drawingLines, levelHints, today: '2026-11-02' };
-      writeFileSync(`${output}/${key === 'Kelso' ? 'kelso' : 'frederick'}-lines.json`, JSON.stringify(drawingLines));
+      writeFileSync(`${output}/${key === 'Lodge' ? 'lodge' : 'reno'}-lines.json`, JSON.stringify(drawingLines));
       const out = buildAll(input);
-      if (key === 'Kelso') {
+      if (key === 'Lodge') {
         expect(out.model.roofPlan?.areaM2).toBeGreaterThan(950);
         expect(out.model.roofPlan?.areaM2).toBeLessThan(1050);
         expect(out.model.roofPlan?.source.label).toBe('A2.3');
@@ -95,7 +95,7 @@ it.skipIf(!root)(
         if (roof?.type === 'surface')
           for (const [x, y] of roof.ring) expect(roof.z + roof.slope![0] * x + roof.slope![1] * y).toBeGreaterThan(8);
       }
-      if (key === 'Kelso') {
+      if (key === 'Lodge') {
         const windows = out.model.elements.filter((e) => e.opening);
         expect(windows).toHaveLength(22);
         expect(windows.every((e) => e.shape?.type === 'point' && e.sources.some((s) => s.label === 'A8.3'))).toBe(true);
@@ -116,7 +116,7 @@ it.skipIf(!root)(
       const lean = replan(out.model, applySetupEdits(out.setup, { setup: { target: null } }), input).schedule;
       const earlier = replan(
         out.model,
-        applySetupEdits(out.setup, { setup: { target: key === 'Kelso' ? '2027-07-01' : '2025-10-31' } }),
+        applySetupEdits(out.setup, { setup: { target: key === 'Lodge' ? '2027-07-01' : '2025-10-31' } }),
         input,
       ).schedule;
       const later = replan(out.model, applySetupEdits(out.setup, { setup: { target: '2035-01-01' } }), input).schedule;
@@ -124,7 +124,7 @@ it.skipIf(!root)(
       expect(readFileSync(file).equals(before)).toBe(true);
       expect(out.model.elements.filter((e) => e.origin === 'takeoff')).toHaveLength(project.measurements.length);
       expect(out.schedule.activities.some((a) => a.id.startsWith('longlead:') || a.id.startsWith('scope:'))).toBe(false);
-      if (key === '84 Frederick') {
+      if (key === 'Reno') {
         expect(out.schedule.activities.some((a) => a.id === 'ms:phase-one')).toBe(false);
         expect(out.schedule.issues.map((i) => i.id)).toEqual(expect.arrayContaining(['phase-scope-unmapped', 'historical-start']));
       }
@@ -133,7 +133,7 @@ it.skipIf(!root)(
       );
       expect(earlier.feasibility.baselineFinish).toBe(lean.feasibility.earliestFinish);
       expect(out.schedule.issues.some((i) => i.id === 'loop')).toBe(false);
-      const slug = key === 'Kelso' ? 'kelso' : 'frederick';
+      const slug = key === 'Lodge' ? 'lodge' : 'reno';
       writeFileSync(`${output}/${slug}.ifc`, toIfc({ ...out, project, sections }));
       writeFileSync(`${output}/${slug}.json`, JSON.stringify(out));
       const reg = registerSheets(project, drawingTexts);

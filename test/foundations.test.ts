@@ -42,7 +42,7 @@ describe('foundations', () => {
     );
     const by = Object.fromEntries(marks.map((m) => [m.mark, m]));
     expect(by['SF-1']).toMatchObject({ kind: 'strip', width: 0.6, depth: 0.3 });
-    // A strip the schedule sizes by a detail (Kelso SF-N: thickened slab under masonry, "REFER TO DETAIL 10/S1.2").
+    // A strip the schedule sizes by a detail (Lodge SF-N: thickened slab under masonry, "REFER TO DETAIL 10/S1.2").
     expect(by['SF-N']).toMatchObject({ kind: 'strip', width: undefined, depth: undefined, refer: 'REFER TO DETAIL 10/S1.2' });
     expect(by['SF-1'].refer).toBeUndefined();
     expect(by.F1).toMatchObject({ kind: 'pad', width: 1.5, length: 1.5, depth: 0.3 });
@@ -120,7 +120,7 @@ describe('structure', () => {
       ['HD1', 'connector'],
     ]);
     expect(divisionOf('265 x 608 GLULAM')).toMatch(/^06/);
-    // A size of bare dimensions takes its material from the row (Kelso C1: 265 x 342 | GLULAM COLUMN).
+    // A size of bare dimensions takes its material from the row (Lodge C1: 265 x 342 | GLULAM COLUMN).
     const [c1] = structuralMembers([sched('COLUMN SCHEDULE', [['MARK'], ['SIZE'], ['DESCRIPTION']], [['C1', ['C1', '265 x 342', 'GLULAM COLUMN']]])]);
     expect(c1.size).toBe('265 x 342 GLULAM');
     expect(divisionOf(c1.size)).toMatch(/^06/);
@@ -145,7 +145,7 @@ describe('beam spans', () => {
   it('none when no line runs along the tag', () => {
     expect(beamSpan({ str: 'B3', cx: 300, cy: 300, w: 6, h: 5, angle: -Math.PI / 2 } as PageText, segs, 600)).toBeNull();
   });
-  it('stops at a column hung off the line where its grid tick crosses and a column is tagged beside it (Kelso S2.1 B1)', () => {
+  it('stops at a column hung off the line where its grid tick crosses and a column is tagged beside it (Lodge S2.1 B1)', () => {
     // A horizontal beam line at y 216.6, columns drawn below it (crossing nothing), one grid dash
     // crossing the line at each column, the column tags 15 pt along from them.
     const beam = [line(1085, 216.6, 1840, 216.6, 1.32)];
@@ -157,7 +157,7 @@ describe('beam spans', () => {
     // A lone dash with no column tagged near it is still not a support.
     expect(beamSpan(t, [...beam, ...ticks], 900, [[1475.9, 212.1]])).toEqual([[1085, 216.6], [1460.9, 216.6]]);
   });
-  it('runs on past its last support to the free end when noted as a cantilever (Kelso S2.1 B2 "(CANT.)")', () => {
+  it('runs on past its last support to the free end when noted as a cantilever (Lodge S2.1 B2 "(CANT.)")', () => {
     // Tag between the columns at 200 and 300; past 300 the line runs to 400 with no column.
     const t = { str: 'B2', cx: 44, cy: 250, w: 6, h: 5, angle: -Math.PI / 2 } as PageText;
     expect(beamSpan(t, segs, 600)).toEqual([[50, 200], [50, 300]]);

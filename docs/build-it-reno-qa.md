@@ -1,6 +1,6 @@
-# 84 Frederick refreshed-demo takeoff QA (T29)
+# Reno refreshed-demo takeoff QA (T29)
 
-Reviewed 30 October 2026 against `.agents-data/84 Frederick demo (fd48d4ed)` at project JSON SHA-256 `2f626973cbfba3d547a1793ab637e69e9b20a1a6e5abc9f9420ed66b5e699c86`. The read-only `scripts/qa-frederick-overlays.mjs` drew all **2,806** saved measurements across 27 non-superseded sheet PDFs. Ignored output under `diag/qa-frederick/` includes one PNG per sheet and `index.json` with measurement ID, source, type, points and bounding box. Coordinates below are PDF page points from the top left. I reviewed all sheet montages, then inspected the cited areas at full resolution; this is targeted QA rather than a claim that every quantity is correct.
+Reviewed 30 October 2026 against `.agents-data/Reno demo (fd48d4ed)` at project JSON SHA-256 `2f626973cbfba3d547a1793ab637e69e9b20a1a6e5abc9f9420ed66b5e699c86`. The read-only `scripts/qa-reno-overlays.mjs` drew all **2,806** saved measurements across 27 non-superseded sheet PDFs. Ignored output under `diag/qa-reno/` includes one PNG per sheet and `index.json` with measurement ID, source, type, points and bounding box. Coordinates below are PDF page points from the top left. I reviewed all sheet montages, then inspected the cited areas at full resolution; this is targeted QA rather than a claim that every quantity is correct.
 
 | Source | Count | QA result |
 | --- | ---: | --- |
@@ -34,4 +34,4 @@ Reviewed 30 October 2026 against `.agents-data/84 Frederick demo (fd48d4ed)` at 
 
 ## Limits and reproduction
 
-The overlays confirm drawing position and type labels only; they do not independently verify installed lengths, assembly specifications, or every repeated symbol. The audit generated no writes under either demo project. Reproduce with `BUILD_PROJECTS_ROOT=/Users/talhashakeel/dev/takeoff-ai/.agents-data node scripts/qa-frederick-overlays.mjs` on Node 24, then inspect `diag/qa-frederick/index.json` by ID/type and the sheet PNGs. The unchanged project JSON hash is listed above. Current Frederick Build It finish remains **2025-08-07** pending any accepted corrections.
+The overlays confirm drawing position and type labels only; they do not independently verify installed lengths, assembly specifications, or every repeated symbol. The audit generated no writes under either demo project. Reproduce with `BUILD_PROJECTS_ROOT=/Users/talhashakeel/dev/takeoff-ai/.agents-data node scripts/qa-reno-overlays.mjs` on Node 24, then inspect `diag/qa-reno/index.json` by ID/type and the sheet PNGs. The unchanged project JSON hash is listed above. Current Reno Build It finish remains **2025-08-07** pending any accepted corrections.

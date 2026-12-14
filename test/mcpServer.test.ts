@@ -152,8 +152,8 @@ describe('MCP stdio pipe', () => {
 describe('project Exports folder', () => {
   it('saves exports inside the project folder with a safe name', async () => {
     const root = await mkdtemp(path.join(tmpdir(), 'proj-'));
-    const file = await folder.writeExport(root, 'Kelso (abc12345)', 'Kelso: bid/v2 - takeoff.xlsx', new TextEncoder().encode('xlsx').buffer as ArrayBuffer);
-    expect(file).toBe(path.join(root, 'Kelso (abc12345)', 'Exports', 'Kelso bid v2 - takeoff.xlsx'));
+    const file = await folder.writeExport(root, 'Lodge (abc12345)', 'Lodge: bid/v2 - takeoff.xlsx', new TextEncoder().encode('xlsx').buffer as ArrayBuffer);
+    expect(file).toBe(path.join(root, 'Lodge (abc12345)', 'Exports', 'Lodge bid v2 - takeoff.xlsx'));
     expect(await readFile(file, 'utf8')).toBe('xlsx');
     await expect(folder.writeExport(root, '../outside', 'x.xlsx', new ArrayBuffer(1))).rejects.toThrow(/outside/);
   });

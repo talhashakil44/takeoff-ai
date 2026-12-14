@@ -87,30 +87,30 @@ describe('shared projects folder', () => {
     const macSync = new FolderSync(diskApi(root), mac, macClock);
     const pcSync = new FolderSync(diskApi(root), pc, pcClock);
 
-    const p = project('Kelso Lodge');
+    const p = project('Sample Lodge');
     await mac.savePdf('doc1', new Uint8Array([1, 2, 3]).buffer);
     await mac.edit(p);
     await macSync.push(p.id!);
 
     // On disk: a readable folder with the project, its meta and its drawing.
     const [dir] = await readdir(root);
-    expect(dir).toMatch(/^Kelso Lodge \(p/);
-    expect(JSON.parse(await readFile(path.join(root, dir, 'meta.json'), 'utf8')).name).toBe('Kelso Lodge');
+    expect(dir).toMatch(/^Sample Lodge \(p/);
+    expect(JSON.parse(await readFile(path.join(root, dir, 'meta.json'), 'utf8')).name).toBe('Sample Lodge');
     expect([...(await readFile(path.join(root, dir, 'drawings', 'doc1.pdf')))]).toEqual([1, 2, 3]);
 
     // The PC picks it up, drawing included.
     expect(await pcSync.pull()).toEqual({ added: [p.id], updated: [], conflicts: [] });
-    expect(pc.projects.get(p.id!)?.name).toBe('Kelso Lodge');
+    expect(pc.projects.get(p.id!)?.name).toBe('Sample Lodge');
     expect(new Uint8Array((await pc.loadPdf('doc1'))!)).toEqual(new Uint8Array([1, 2, 3]));
     // Nothing changed since: pulling again on either side does nothing.
     expect(await pcSync.pull()).toEqual({ added: [], updated: [], conflicts: [] });
     expect(await macSync.pull()).toEqual({ added: [], updated: [], conflicts: [] });
 
     // An edit on the PC comes back to the Mac.
-    await pc.edit({ ...pc.projects.get(p.id!)!, name: 'Kelso Lodge rev 2' });
+    await pc.edit({ ...pc.projects.get(p.id!)!, name: 'Sample Lodge rev 2' });
     await pcSync.push(p.id!);
     expect(await macSync.pull()).toEqual({ added: [], updated: [p.id], conflicts: [] });
-    expect(mac.projects.get(p.id!)?.name).toBe('Kelso Lodge rev 2');
+    expect(mac.projects.get(p.id!)?.name).toBe('Sample Lodge rev 2');
 
     // Edited on both before either synced: the Mac keeps its own, and the PC's comes in beside it.
     await mac.edit({ ...mac.projects.get(p.id!)!, name: 'Mac edit' });
@@ -139,9 +139,9 @@ describe('shared projects folder', () => {
     const sync = new FolderSync(diskApi(root), mac, clock);
     await sync.pull();
     expect(await readdir(root)).toEqual([]);
-    await mac.edit({ ...blank, name: 'Kelso Lodge' });
+    await mac.edit({ ...blank, name: 'Sample Lodge' });
     await sync.push(blank.id);
-    expect(await readdir(root)).toEqual([folder.dirFor('Kelso Lodge', blank.id)]);
+    expect(await readdir(root)).toEqual([folder.dirFor('Sample Lodge', blank.id)]);
   });
 
   it('sends out a project made here that was never sent', async () => {
@@ -180,18 +180,18 @@ describe('shared projects folder', () => {
     const p = { ...project('Bid draft'), docs: [] };
     await mac.edit(p);
     await sync.push(p.id!);
-    await mac.edit({ ...p, name: 'Kelso Lodge' });
+    await mac.edit({ ...p, name: 'Sample Lodge' });
     await sync.push(p.id!);
-    expect(await readdir(root)).toEqual([folder.dirFor('Kelso Lodge', p.id!)]);
+    expect(await readdir(root)).toEqual([folder.dirFor('Sample Lodge', p.id!)]);
     // One version per 10 minutes: the first overwrite kept the original, the next ones within 10 minutes don't add more.
-    const dir = path.join(root, folder.dirFor('Kelso Lodge', p.id!));
+    const dir = path.join(root, folder.dirFor('Sample Lodge', p.id!));
     const versions = await readdir(path.join(dir, '.versions'));
     expect(versions).toHaveLength(1);
     expect(JSON.parse(await readFile(path.join(dir, '.versions', versions[0]), 'utf8')).project.name).toBe('Bid draft');
-    const meta = { id: p.id!, name: 'Kelso Lodge', savedAt: clock() };
-    await folder.writeProject(root, folder.dirFor('Kelso Lodge', p.id!), '{}', meta);
+    const meta = { id: p.id!, name: 'Sample Lodge', savedAt: clock() };
+    await folder.writeProject(root, folder.dirFor('Sample Lodge', p.id!), '{}', meta);
     expect(await readdir(path.join(dir, '.versions'))).toHaveLength(1);
-    await (folder as unknown as { writeProject(...a: unknown[]): Promise<void> }).writeProject(root, folder.dirFor('Kelso Lodge', p.id!), '{}', meta, Date.now() + 11 * 60 * 1000);
+    await (folder as unknown as { writeProject(...a: unknown[]): Promise<void> }).writeProject(root, folder.dirFor('Sample Lodge', p.id!), '{}', meta, Date.now() + 11 * 60 * 1000);
     expect(await readdir(path.join(dir, '.versions'))).toHaveLength(2);
   });
 
@@ -256,7 +256,7 @@ describe('projects opened from a shared folder', () => {
     const ra = new FolderRouter(diskApi(mine), a, pa), rb = new FolderRouter(diskApi(theirs), b, pb);
 
     // A bid on my computer, in my own projects folder.
-    const bid = project('Kelso lodge');
+    const bid = project('Lodge lodge');
     await a.edit(bid);
     await a.savePdf('doc1', new Uint8Array([1, 2, 3]).buffer);
     await ra.push(bid.id!);
@@ -270,21 +270,21 @@ describe('projects opened from a shared folder', () => {
     // A colleague opens the shared folder: the project arrives, drawings and all.
     const opened = await rb.openFromFolder();
     expect(opened?.ids).toEqual([bid.id]);
-    expect(b.projects.get(bid.id!)?.name).toBe('Kelso lodge');
+    expect(b.projects.get(bid.id!)?.name).toBe('Lodge lodge');
     expect(await b.loadPdf('doc1')).toBeTruthy();
     // ...and it is not copied into their own projects folder.
     await rb.pull();
     expect(await folder.list(theirs)).toEqual([]);
 
     // They add a takeoff; it reaches me through the shared folder.
-    const theirsEdit = { ...b.projects.get(bid.id!)!, name: 'Kelso lodge (rev 1)' };
+    const theirsEdit = { ...b.projects.get(bid.id!)!, name: 'Lodge lodge (rev 1)' };
     await b.edit(theirsEdit);
     await rb.push(bid.id!);
     const back = await ra.pull();
     expect(back.updated).toContain(bid.id);
-    expect(a.projects.get(bid.id!)?.name).toBe('Kelso lodge (rev 1)');
+    expect(a.projects.get(bid.id!)?.name).toBe('Lodge lodge (rev 1)');
     // The shared folder keeps its name (it isn't renamed under the others).
-    expect((await folder.list(shared))[0].dir).toBe(folder.dirFor('Kelso lodge', bid.id!));
+    expect((await folder.list(shared))[0].dir).toBe(folder.dirFor('Lodge lodge', bid.id!));
 
     // Deleting it on their computer lets go of the folder; it stays shared for me.
     await rb.remove(bid.id!);

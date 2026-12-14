@@ -74,7 +74,7 @@ describe('3D model shapes', () => {
 describe('3D model tools', () => {
   const sheet: Sheet = { id: 's1', docId: 'd1', page: 1, name: 'A2-1', title: 'GROUND FLOOR PLAN', width: 2600, height: 1200, metersPerPoint: mpp, scaleLabel: '1:100', scaleSource: 'detected', scaleHints: [] };
   function fake() {
-    let project: Project = { ...newProject('metric'), name: 'Dunnville', docs: [{ id: 'd1', name: 'A.pdf' }], sheets: [sheet], measurements: [{ id: 'm1', sheetId: 's1', typeId: 't', points: [[pt(12), pt(20)], [pt(14), pt(20)]], holes: [] }] };
+    let project: Project = { ...newProject('metric'), name: 'Shop', docs: [{ id: 'd1', name: 'A.pdf' }], sheets: [sheet], measurements: [{ id: 'm1', sheetId: 's1', typeId: 't', points: [[pt(12), pt(20)], [pt(14), pt(20)]], holes: [] }] };
     const history: Project[] = [];
     // A 20 × 10 m building, walls 200 mm, its left face on grid 1 and bottom face on grid A.
     const [x0, y0, w, h, t] = [pt(5), pt(25), pt(20), pt(10), pt(0.2)];
@@ -150,7 +150,7 @@ describe('3D model tools', () => {
     const { ctx, get } = fake();
     expect((await runTool(ctx, 'view_3d_model', {})).isError).toBe(true);
     await runTool(ctx, 'add_3d_elements', { elements: [el('b', [{ type: 'box', min: [0, 0, 0], max: [1, 1, 1] }])] });
-    await runTool(ctx, 'set_3d_model_info', { title: 'Dunnville Park Shop', origin: 'grid 1/A at FFE 178.30' });
+    await runTool(ctx, 'set_3d_model_info', { title: 'Sample Shop', origin: 'grid 1/A at FFE 178.30' });
     expect(get().scene3d?.origin).toBe('grid 1/A at FFE 178.30');
     const r = await runTool(ctx, 'view_3d_model', { view: 'exterior' });
     expect(r.content[0].type).toBe('image');

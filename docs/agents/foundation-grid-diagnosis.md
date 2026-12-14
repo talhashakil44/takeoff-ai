@@ -1,6 +1,6 @@
 # Foundation registration diagnosis — development corpus
 
-2026-10-31, Explore checkpoint 8ff3212, finalized run2 Williamsburg inputs.
+2026-10-31, Explore checkpoint 8ff3212, finalized run2 Chapel inputs.
 Original PDFs matched the delivered manifest SHA1. No sealed inputs used.
 
 ## Observed failures
@@ -36,8 +36,8 @@ families with x offset5.9309m, y offset−2.2754167m, zero rotation. This is a
 candidate registration, not accepted geometry or a physical coverage gain.
 The source scale/glyph/vector precision leaves nonzero spacing residuals; do
 not describe this as exact matching. Diagnostic log:
-/tmp/williamsburg-grid.log; original renders /tmp/williamsburg-page-17.png and
-/tmp/williamsburg-page-29.png. These local client artifacts are not committed.
+/tmp/chapel-grid.log; original renders /tmp/chapel-page-17.png and
+/tmp/chapel-page-29.png. These local client artifacts are not committed.
 
 ## Next implementation gate
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bounds, cutOpenings, shapeProblem } from '../src/scene3d/scene';
 import { walkPlan } from '../src/scene3d/walkplan';
 import res from '../src/scene3d/sampleResidential';
+import { realNamesIn } from './realNames';
 
 describe('sample #4: residential units', () => {
   it('is a valid model with walls, doors, windows, floors and a roof', () => {
@@ -19,7 +20,7 @@ describe('sample #4: residential units', () => {
     expect(b[4] - b[1]).toBeGreaterThan(34);
   });
   it('names nothing real', () => {
-    expect(JSON.stringify(res)).not.toMatch(/paaji|owen sound|tenth street|ahplus|architects inc/i);
+    expect(realNamesIn(JSON.stringify(res))).toEqual([]);
   });
   it('plans a walk quickly and leaves door openings alone', () => {
     const t = performance.now();

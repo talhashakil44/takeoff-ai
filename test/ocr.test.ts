@@ -4,7 +4,7 @@ import { readTitleLines, tidySetNumbers } from '../src/ocr';
 describe('title block by OCR', () => {
   it('finds the sheet number and the drawing title', () => {
     const L = (h: number, text: string) => ({ h, text, x: 0, y: 0 });
-    const lines = [L(21, 'REVISION DATE'), L(11, 'PROJECT TITLE:'), L(21, 'ROW — 84 FREDERICK ST.'), L(21, 'RENOVATION & RENEWAL'), L(14, 'KITCHENER, ON'), L(11, 'DRAWING TITLE:'), L(21, 'LIGHTING'), L(21, 'GROUND FLOOR — RCP'), L(14, 'D.Z. —'), L(11, 'CHECKED BY: MIGHTON PROJECT No.'), L(12, 'SCALE'), L(39, 'E2')];
+    const lines = [L(21, 'REVISION DATE'), L(11, 'PROJECT TITLE:'), L(21, 'ROW — 12 SAMPLE ST.'), L(21, 'RENOVATION & RENEWAL'), L(14, 'ANYTOWN, ON'), L(11, 'DRAWING TITLE:'), L(21, 'LIGHTING'), L(21, 'GROUND FLOOR — RCP'), L(14, 'A.B. —'), L(11, 'CHECKED BY: SMITH PROJECT No.'), L(12, 'SCALE'), L(39, 'E2')];
     expect(readTitleLines(lines)).toEqual({ number: 'E2', title: 'LIGHTING GROUND FLOOR - RCP' });
   });
 });

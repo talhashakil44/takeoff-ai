@@ -23,7 +23,7 @@ interface Dashed {
 const DASH = 15; // the longest piece of a dashed line, points
 
 /**
- * Strip footings tagged on their own (Kelso S1.0: SF-1 and SF-N under the core's masonry walls,
+ * Strip footings tagged on their own (Lodge S1.0: SF-1 and SF-N under the core's masonry walls,
  * no foundation wall tag beside them). The tag's arrow lands on the footing's near edge, drawn
  * dashed (it is under the slab); its far edge is the dashed line parallel to it the footing's
  * width away (`width` from the schedule, or the nearest beyond 0.3 m when the schedule gives

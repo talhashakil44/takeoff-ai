@@ -15,7 +15,7 @@ handoff before pursuing the interactive PDF/3D direction.
 - [Quality report](build-it-quality-pass.md): implemented geometry/UI improvements
   and current limitations.
 - [Original rework brief](build-it-rework-brief.md): historical scope. The owner
-  subsequently accepted Kelso's approximately 13-month schedule; do not force a
+  subsequently accepted Lodge's approximately 13-month schedule; do not force a
   two-year duration to satisfy the earlier discussion.
 - [Initial validation](build-it-validation.md): historical results and audit commands.
 - [Explore Drawing proposal](explore-drawing-concept.md): new direction only;
@@ -30,7 +30,7 @@ handoff before pursuing the interactive PDF/3D direction.
   datum recovery use drawing evidence; fractional imperial datums are supported
   independently of project quantity units.
 - Wall-following footprint recovery preserves concavities across bounded gaps.
-  Window-detail recovery places 22 Kelso windows and cuts host openings. Unsupported
+  Window-detail recovery places 22 Lodge windows and cuts host openings. Unsupported
   curtain-wall assemblies remain unplaced instead of becoming arbitrary boxes.
 - Planning includes omitted-scope allowances, procurement, weather, inspections,
   renovation sequencing and explainable target recovery. Later targets restore
@@ -77,14 +77,14 @@ BUILD_PROJECTS_ROOT="/path/to/Takeoff AI" \
 
 # In a Python environment with ifcopenshell and pytest installed:
 python scripts/validate-build-ifc.py \
-  diag/build-acceptance/kelso.ifc diag/build-acceptance/frederick.ifc
+  diag/build-acceptance/lodge.ifc diag/build-acceptance/reno.ifc
 ```
 
 The real-project test skips if `BUILD_PROJECTS_ROOT` is absent. A skip is not a
-successful project audit. It finds folders beginning `Kelso demo` and
-`84 Frederick demo`, each containing `project.json` and `drawings/<docId>.pdf`.
-The audit asserts source JSON byte equality and retains all 390 Kelso and 2803
-Frederick takeoff records. Represented IFC products: 322 and 2658 respectively,
+successful project audit. It finds folders beginning `Lodge demo` and
+`Reno demo`, each containing `project.json` and `drawings/<docId>.pdf`.
+The audit asserts source JSON byte equality and retains all 390 Lodge and 2803
+Reno takeoff records. Represented IFC products: 322 and 2658 respectively,
 including derived building context; these are not measurement counts.
 
 Diagnostic reports, screenshots, model snapshots and IFC files live under ignored
@@ -95,7 +95,7 @@ Source drawings and project datasets are not included in the checkpoint.
 
 1. Full curtain-wall profiles, stepped sills and mullions; actual structural
    members; roof overhangs and slab openings.
-2. Frederick's spatial wing boundaries and differing elevations; occupied floor
+2. Reno's spatial wing boundaries and differing elevations; occupied floor
    versus lower-roof regions; unsupported/detached service positions and heights.
 3. Validate inferred footprints and paper-position fallback against the actual
    drawings. Convex fallback still exists where bounded wall recovery fails.

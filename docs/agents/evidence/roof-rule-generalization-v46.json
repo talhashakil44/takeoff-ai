@@ -17,7 +17,7 @@
   "limitation": "Other legacy section/title recognition windows are not yet fully scale-relative",
   "validation": {
     "checkpoint": "9342d58",
-    "harness": "PASS626tests,tsc,build,Kelso/Frederick audit",
+    "harness": "PASS626tests,tsc,build,Lodge/Reno audit",
     "sameProjectShapeDeltas": 0,
     "live": "Original PDF and focused2D/3D inspected, no browser errors",
     "proofs": [

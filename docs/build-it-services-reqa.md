@@ -1,10 +1,10 @@
-# Kelso services re-QA after T24 (T26)
+# Lodge services re-QA after T24 (T26)
 
-Reviewed the refreshed `Kelso demo (cf2bcad5)` at
+Reviewed the refreshed `Lodge demo (cf2bcad5)` at
 `.agents-data` on 30 October 2026. It has **2,130** measurements (590 pipes,
-117 ducts). `scripts/qa-kelso-overlays.mjs` drew each source measurement over
+117 ducts). `scripts/qa-lodge-overlays.mjs` drew each source measurement over
 M1-01 through M1-04; images and `index.json` are under ignored
-`diag/qa-kelso/`. Coordinates below are PDF points from the top left. The
+`diag/qa-lodge/`. Coordinates below are PDF points from the top left. The
 original project JSON and PDFs were only read.
 
 ## Findings for Claude's takeoff engine
@@ -72,7 +72,7 @@ about **4.0 unrounded crew-days** at that rate. The prior project snapshot is
 not retained, so an exact before/after *per-level rounded duration* cannot
 be verified. The current three activities total 43 working days.
 
-Kelso's earliest finish remains **2027-08-05**; Frederick remains
-**2025-08-07**. The audit confirms 2,130 Kelso and 2,806 Frederick takeoff
+Lodge's earliest finish remains **2027-08-05**; Reno remains
+**2025-08-07**. The audit confirms 2,130 Lodge and 2,806 Reno takeoff
 elements and preserves each source project's JSON hash. No takeoff engine or
 Build It code was changed for this review.

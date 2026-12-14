@@ -111,7 +111,7 @@ coordinates. Independent checks cover source alignment, complete replay, removal
 of all evidence, unchanged accepted quantities, IFC geometry and welded topology.
 Floor overlays and metrics are under `diag/explore/proofs`.
 
-A separate local project, “Kelso geometry integration review”, was imported through
+A separate local project, “Lodge geometry integration review”, was imported through
 the normal application UI. The user's original project/PDFs were not changed by
 that import. The final compiled v29 main app was reviewed with the normal imported project.
 HMR reloads during development are not treated as final visual acceptance.
@@ -278,7 +278,7 @@ mass-footing or stepped-strip connections. T11 remains incomplete; roof free-end
 roof assembly and foundation coverage gaps above remain open.
 
 Final v30 gates: 578 tests in 85 files, TypeScript, production build and
-Kelso/Frederick audit pass. Post-guard actual-source replay confirms all 134
+Lodge/Reno audit pass. Post-guard actual-source replay confirms all 134
 physical shapes exactly unchanged in each project from the independently
 validated IFC snapshots. No original project or PDF was edited.
 
@@ -368,7 +368,7 @@ straight outgoing band, and the pad perimeter remain required. No shoulder solid
 is created. STEP annotations in each path segment, a standalone outgoing
 crossbar, conflicting elevations or removal of either leader/shoulder connection
 withdraw the pad. Earlier recovered geometry is preserved. The full harness
-passes 579 tests in 85 files, TypeScript, production build and Kelso/Frederick audit.
+passes 579 tests in 85 files, TypeScript, production build and Lodge/Reno audit.
 Original source overlay: `/tmp/explore-foundation-next/se-top-continuity-verified.png`.
 
 Independent v32 QA confirms 30 accepted-source foundation shapes and 135 total
@@ -1136,7 +1136,7 @@ T11 active/incomplete; source geometry and accepted quantities unchanged. No
 main merge/deploy. Do not treat this interaction repair as new physical geometry.
 
 Validation note: the older ad hoc engine-fixture test expected1 unaccepted drawing
-candidate, but Claude's refreshed Kelso engine project now produces0. Compared
+candidate, but Claude's refreshed Lodge engine project now produces0. Compared
 against a read-only archive of HEAD7c2c3fd with identical source PDFs: baseline
 also produces0, passes5 physical MF3 of7 and preserves input quantities. The
 frozen original drawing fixture still passes unchanged. This is not a new
@@ -1179,7 +1179,7 @@ then outerMF3datum/SF2step endpoints. Do not infer members from dashed backgroun
 or transfer roof/post bearing elevations without closed source faces. T11 active,
 incomplete; these two added solids are verified progress, not whole-model acceptance.
 
-Audit follow-up: initial full harness passed617tests/tsc/build, then failed Kelso
+Audit follow-up: initial full harness passed617tests/tsc/build, then failed Lodge
 no-derived-roof finish08-26 vs actual08-27. Claude confirmed his installed engine
 project grew2113→2122 measurements and extra footing concrete moves dates+1day.
 Archived previous source7c2c3fd passes the same current project with integration's
@@ -1346,7 +1346,7 @@ gap5pt. Replaced centre distance with glyph-box gap, still scaled by mark width,
 and added three-scale long-label regression. Re-ran actual identical-project
 comparison after correction: zero shape/quantity deltas confirmed. Initial
 zero-delta statement above applies to corrected follow-up, not9c740a9 alone.
-Final9342d58 harness PASS626tests,tsc/build,Kelso+Frederick audit. OriginalPDF,
+Final9342d58 harness PASS626tests,tsc/build,Lodge+Reno audit. OriginalPDF,
 focused2D/3D screenshots inspected; browsererrors empty. Corrected same-project
 comparison confirms zero shape/quantity deltas. Claude confirms held-out pending
 user connection of MMA Submitted Estimates; no third-set evaluation or universal
@@ -1369,7 +1369,7 @@ layout windows, crop padding, physical tolerances; multiline search may miss
 candidates. No blind global constant replacement or whole-extractor claim.
 Production comparison and live/full harness validation follow. Third held-out
 set remains pending; T11 incomplete, no merge/deploy.
-Validated cb9834e:627tests/tsc/build/Kelso+Frederick audit PASS. Same current project
+Validated cb9834e:627tests/tsc/build/Lodge+Reno audit PASS. Same current project
 comparison vs46: zero shape and quantity/unit deltas; project unchanged. Original
 PDF, focused2D/3D screenshots roof-e89-*-v47 inspected; browsererrors empty.
 Next: Claude review of unified qualifier and coordinate-window inventory; apply
@@ -1387,17 +1387,17 @@ Asserts input project bytes/object and accepted takeoff tuples unchanged; no
 project-specific expected counts or tuning. Reports source read failures and
 missing required text sheets. Spec facts/schedule explicitly not evaluated.
 Docs docs/agents/explore-heldout-runner.md provide exact run and review contract.
-Smoke: Frederick PASS,53 source sheets,zero source-read errors,zero structural
-records (not geometry acceptance). Kelso PASS,185 source entries,no source errors
+Smoke: Reno PASS,53 source sheets,zero source-read errors,zero structural
+records (not geometry acceptance). Lodge PASS,185 source entries,no source errors
 or missing required text;426 structural records,140 solids,286 unresolved. Tsc
 PASS. These are harness smoke checks only, neither a new held-out pass nor new
 source coverage. Runtime geometry untouched; no new live geometry claim.
-Next: Claude run current Explore branch against cloud-only Dunnville and return
+Next: Claude run current Explore branch against cloud-only Shop and return
 report+originalPDF overlay/2D/3D evidence. Do not tune to held-out counts. Continue
 independent source gaps after result, no main merge/deploy; T11 incomplete.
 
 ## 2026-10-31 13:39 UTC — held-out grid failure made diagnosable (model48)
-Claude ran unseen Dunnville with47:118structural records,9solids,109unresolved;
+Claude ran unseen Shop with47:118structural records,9solids,109unresolved;
 100point items lacked grid locations. No source-read/missing-text errors. This is
 held-out failure evidence, not an accuracy pass. Snapshot/PDFs remain cloud-only;
 requested read-only staging or original structural+architectural grid overlays.
@@ -1407,7 +1407,7 @@ plus unchanged default2.5m snap. Unbounded distance is reporting only, never
 fed to model placement. App issue now separates missing sheet registration,
 missing intersecting families and actual excess distance; location gate unchanged.
 Synthetic tests protect reason classification and verify a5m tag remains unplaced.
-Diagnostic smoke(Kelso) passed:183within,20outside,74missing-scale at extraction;
+Diagnostic smoke(Lodge) passed:183within,20outside,74missing-scale at extraction;
 these are diagnostics, not final solid counts. Full final checks follow.
 Next: Claude run diagnostic runner on unseen set and return overlays; identify
 actual grid/registration/leader failure before modifying placement. T11 incomplete,
@@ -1417,7 +1417,7 @@ identical, zero shape and quantity/unit deltas; drawingGeometry identical.
 629tests/tsc/build PASS. Audit failed only after Claude's installed CL1 data
 update (expected09-01 vs actual09-02); coordinated pins to integration9124929's
 09-02/09-22, rerun follows. No geometry rule changed to satisfy audit.
-Dunnville now staged locally. Diagnostic run /tmp/dunnville-v48 reports118records,
+Shop now staged locally. Diagnostic run /tmp/shop-v48 reports118records,
 9solids,109unresolved. S1-1/S1-2/S1-4 register only grids2-6/A/C; S1-3 unregistered.
 Across100point items:58outside limit,21within,21unregistered. The within-limit
 items still require downstream physical qualification. Missing CIVIL/ELEC/MECH
@@ -1428,7 +1428,7 @@ widen2.5m or tune held-out counts. Request remaining PDFs from Claude.
 Live BP6 review exposed an off-page evidence crop; ignored preview helper now
 uses production renderSourceTile (explicit error). Whole-page source remains
 reviewable; source coordinate/page association remains a follow-up, not resolved.
-Final294ca47 harness PASS:629tests,tsc,build,Kelso/Frederick audit. Live BP6
+Final294ca47 harness PASS:629tests,tsc,build,Lodge/Reno audit. Live BP6
 2D reason/original whole page/3D screenshots inspected; no BP6 solid or marker,
 pageerrors empty. Focus evidence crop remains outside page (not an acceptance
 pass for source association). Posted concrete S1-1 tag545.78,193.33 forced to
@@ -1438,7 +1438,7 @@ reference review and remaining PDFs. Next repair requires source correspondence
 and synthetic regression; do not relax distance gate. T11 remains incomplete.
 
 ## 2026-10-31 14:10 UTC — grid-family and reference qualification (model49)
-Claude staged remaining Dunnville PDFs. Full-source baseline differs from prior
+Claude staged remaining Shop PDFs. Full-source baseline differs from prior
 ARCH/STRUCT-only diagnostic: E2-1's one-direction numbered legend wins raw axis
 count and prevents registration. Do not call that a regression caused by49.
 General fixes: glyph-relative half-capital-height tolerance for single-ended
@@ -1447,24 +1447,24 @@ family before overriding that family's location; reference must itself have two
 intersecting axis families passing existing registration gate. Synthetic tests
 cover three scales, oversized callout rejection, repeated section markers,
 one-direction legend reference, and existing multi-viewport selection.
-Full-source Dunnville49 has zero read errors. All four structural plans register
+Full-source Shop49 has zero read errors. All four structural plans register
 1-6/A-D.84/100 point items within existing2.5m symbolic snap gate;16outside.
 Physical coverage unchanged118records/9solids/109unresolved. This is registration
 progress, not84verified component positions: off-grid pads (e.g.6 belowB) still
 need footprint/leader placement and must not become grid-snapped physical solids.
-Inspected original S1-1 overlay(dunnville-grid-source-overlay-v49.png): recovered
+Inspected original S1-1 overlay(shop-grid-source-overlay-v49.png): recovered
 axes coincide with drawing gridlines. Five extracted bay widths5.3234/5.5859/
 5.5838/5.3276/7.0697m vs printed5.330/5.590/5.590/5.330/7.075; residual remains
 under7mm, not snapped to printed numbers. Live originalPDF,2D/3D proof images
-(dunnville-*-v49) inspected, pageerrors empty. No new physical coverage claimed.
-Same-input Kelso comparison to47: zero element shape or quantity/unit deltas,
-project unchanged. Dunnville originalproject and acceptedtakeofftuples unchanged;
+(shop-*-v49) inspected, pageerrors empty. No new physical coverage claimed.
+Same-input Lodge comparison to47: zero element shape or quantity/unit deltas,
+project unchanged. Shop originalproject and acceptedtakeofftuples unchanged;
 one derived envelope quantity changes only1.4e-14 rounding from frame shift.
 Next: distinguish on-grid vs off-grid footprint placement, inspect physical
 qualification of pads/piers/columns; do not widen snap gate. BP6 source crop
 association remains open. T11 incomplete; full harness/review follows.
-Final3b2ef14 harness PASS:635tests,tsc,build,Kelso/Frederick audit. Posted source
-and visual evidence to Claude for review. Concrete next records: Dunnville F-1
+Final3b2ef14 harness PASS:635tests,tsc,build,Lodge/Reno audit. Posted source
+and visual evidence to Claude for review. Concrete next records: Shop F-1
 and P-1 now receive symbolic1/A but final physical qualification says no fresh
 source qualification; C-1 needs source-linked dimensions. Inspect schedule code
 normalization and section/footprint applicability before promoting any solid.
@@ -1479,7 +1479,7 @@ numeric value; ambiguous above values do not fall back to a convenient below
 value. Retained existing below-label route. Evidence crop includes both zero
 reference and footing label/value, quote preserves actual wording. Synthetic
 three-scale, missingzero and conflictingnumber tests; no project-specific numbers
-in parser. OriginalPDF crop dunnville-footing-datum-v50.png inspected:0/-1220
+in parser. OriginalPDF crop shop-footing-datum-v50.png inspected:0/-1220
 and both labels visible. Result -1.220m datum, no new physical solids.
 Next blocker sent to Claude (engine ownership): foundationMarks receives explicit
 1800x1800x400 footing row with W x Lg x THK header but drops depth; pier schedule
@@ -1487,12 +1487,12 @@ has empty parsed headers and loses600x600dimensions. /tmp/datum50-inspect.json
 captures exact schedules/marks. Requested general header-aware repair+synthetic
 tests, commit handoff, no source edits or type-name inference. Off-grid footprint
 and local elevation applicability remain mandatory before physical promotion.
-Full-source Dunnville118records/9solids/109unresolved unchanged, zero read errors.
-Same-input Kelso shapes/quantities and originalproject unchanged. Final harness
+Full-source Shop118records/9solids/109unresolved unchanged, zero read errors.
+Same-input Lodge shapes/quantities and originalproject unchanged. Final harness
 and live check follow. T11 incomplete; no main merge/deploy.
-Validated78770e9:639tests/tsc/build/Kelso+Frederick audit PASS. Final held-out
-snapshot /tmp/dunnville-v50-final, original source and live2D/3D proofs
-(dunnville-{plan,source,3d}-v50) inspected, pageerrors empty. No new solids or
+Validated78770e9:639tests/tsc/build/Lodge+Reno audit PASS. Final held-out
+snapshot /tmp/shop-v50-final, original source and live2D/3D proofs
+(shop-{plan,source,3d}-v50) inspected, pageerrors empty. No new solids or
 acceptedquantity changes; datum extraction is verified, physical integration
 remains pending schedule repair and individual footprint/section evidence.
 
@@ -1506,16 +1506,16 @@ Verified original S1-1 schedules now parse F-1/2/3/7 width,length,depth correctl
 P-1/2 width,length and S/F-5/6 width,depth. Original project untouched.
 Kept schedule and datum references on pads withheld for missing local section/
 footprint applicability; UI can review the actual evidence without a new solid.
-Same-input Kelso zero shape/quantity deltas. Full-source Dunnville still118records,
+Same-input Lodge zero shape/quantity deltas. Full-source Shop still118records,
 9solids,109unresolved; this removes missing dimensions but does not prove pad
 location. Next: associate actual closed pad/pier outlines and explicit local
 section cuts; retain off-grid exceptions (6 belowB and Dy), never promote a
 nearest-grid candidate to a physical centre. Model51 cache invalidation included.
 T11 incomplete; full harness and live source/2D/3D validation follow.
-Validated9d3b60a:642tests/tsc/build/Kelso+Frederick audit PASS. Live F-1 source
+Validated9d3b60a:642tests/tsc/build/Lodge+Reno audit PASS. Live F-1 source
 references open original S2-3;2D/3D notes show scheduled1.8x1.8x0.4m and-1.220m
 datum as evidence, expressly unverified for local applicability; no new pad
-solid. Screenshots dunnville-{plan,source,3d}-v51 inspected,pageerrors empty.
+solid. Screenshots shop-{plan,source,3d}-v51 inspected,pageerrors empty.
 Sent Claude scoped integration breakdown and closed stale engine-fix request.
 Next work remains physical footprint/section association, not dimensions parsing.
 
@@ -1529,8 +1529,8 @@ Withdraws prior candidates when source evidence disappears. Does not alter
 physical shapes, quantities or accepted source data. UI calls these candidates,
 not verified footprints. Synthetic tests cover3page scales, missingedge,
 wrongsize, ambiguousneighbour and stale evidence withdrawal.
-Dunnville recovered3interior F-2 closed1.5x1.5m outlines at grids2/B,3/B,4/B.
-OriginalPDF overlay dunnville-pad-outlines-v52.png inspected: boxes follow
+Shop recovered3interior F-2 closed1.5x1.5m outlines at grids2/B,3/B,4/B.
+OriginalPDF overlay shop-pad-outlines-v52.png inspected: boxes follow
 actual outer pad edges and agree with printed1500dimension. Live2D candidate
 outlines inspected;3D retains no physical pad solid. Records118/9solids/109
 unresolved unchanged. Same-input project/shapes/quantities unchanged; only three
@@ -1540,7 +1540,7 @@ then off-grid/compound pads requiring leaders or perimeter reconstruction.
 Claude approved51 and requested final engine-owned files from integration at
 merge (automate,walls,smart,sources,facts); keep that ownership instruction.
 T11 incomplete; full harness and final live checks follow; no main merge/deploy.
-Validated50534e4:647tests/tsc/build/Kelso+Frederick audit PASS. Final live UI labels
+Validated50534e4:647tests/tsc/build/Lodge+Reno audit PASS. Final live UI labels
 "Plan footprint candidate" / "Locate candidate footprint" confirmed, pageerrors
 empty. OriginalPDF outline overlay and live2D/3D proofs inspected; only three
 2D witnesses added, zero physical shape/quantity deltas. Sent Claude source
@@ -1558,16 +1558,16 @@ closed pad, unique scheduled-size pier outline strictly inside it. No use of
 nearest grid or forcing centre on pad. Ambiguous parents/inner outlines withheld.
 Synthetic eccentric-pier test proves drawn offset retained, multiple/partly
 outside outlines rejected. Existing stale evidence withdrawal applies.
-Dunnville adds3P-2 500x500mm footprints within existing3F-2 footprints at2/B,3/B,
-4/B. Original overlay dunnville-pier-outlines-v53.png inspected against printed
+Shop adds3P-2 500x500mm footprints within existing3F-2 footprints at2/B,3/B,
+4/B. Original overlay shop-pier-outlines-v53.png inspected against printed
 500/1500 dimensions. Physicalshapes and quantities unchanged;118records/9solids/
 109unresolved remain. Six plan candidates are not six physical solids. Full
 source project unchanged. Next: local elevation evidence for interior assembly;
 continue independent exterior/compound footprints if no applicable elevation.
 T11 incomplete; no main merge/deploy. Full harness/live validation follows.
-Validated 17e2a49: 648 tests, TypeScript, build and Kelso/Frederick audit PASS.
+Validated 17e2a49: 648 tests, TypeScript, build and Lodge/Reno audit PASS.
 Original PDF overlay and live 2D/3D proofs inspected; no browser errors. Same-input
-Kelso and Dunnville physical shapes and quantities unchanged. Sent Claude the
+Lodge and Shop physical shapes and quantities unchanged. Sent Claude the
 pier footprint evidence and requested an explicit general note/specification for
 interior footing datum and pier top; the typical detail's vertical break does
 not provide height. Continue independent footprint gaps while that is reviewed.
@@ -1584,7 +1584,7 @@ wholly outside coordinates; apply existing30pt visualcontext only for rendering.
 No source coordinates, model dimensions or accepted quantities altered. Tests
 cover countpoint, line, pagecorner and outsidepage points. Original page sources
 remain the authority; this fixes evidence visibility, not member placement.
-Validated 8b47dea: 649 tests, TypeScript, build and Kelso/Frederick audit PASS.
+Validated 8b47dea: 649 tests, TypeScript, build and Lodge/Reno audit PASS.
 Live BP6 count source detail now shows the actual BP6 label and plate outline;
 original PDF and 2D/3D screenshots count-source-* inspected, no browser errors.
 Correction to earlier notes: this was NOT an off-page coordinate/PDF mismatch.
@@ -1596,7 +1596,7 @@ source evidence; T11 remains incomplete, no main merge/deploy.
 ## 2026-10-31 17:10 UTC — inset scale qualification (model54)
 Integrated Claude a56f277 and b35a203 as 6b6be68/f0e6b05, preserving engine
 ownership. Engine detects separately scaled small insets and exports shared
-measurementScale. Claude reports corrected Kelso lengths: FW-5 38.3 to32.5m,
+measurementScale. Claude reports corrected Lodge lengths: FW-5 38.3 to32.5m,
 SF-1 127.8 to124.9m, B4 34.1 to18.9m. Source project files remain untouched.
 Explore now withholds generic main-sheet geometry when that effective scale
 differs. Synthetic inset test retains6m quantity with no misplaced wall shape;
@@ -1610,7 +1610,7 @@ reason visible, BP6 remains unplaced, no browser errors. 140/427 structural
 records have solid geometry; this is not completion. Next: register canopy
 foundation inset using its own3/E/Ef grids and sheet.views, without borrowing
 roof canopy elevation. Full harness follows before pushing this checkpoint.
-Validated d01128f: TypeScript,647tests (4skipped),build and Kelso/Frederick
+Validated d01128f: TypeScript,647tests (4skipped),build and Lodge/Reno
 audit PASS. Initial harness caught invalid test fixture fields; corrected to
 SheetView schema and reran all gates with BUILD_PROJECTS_ROOT restored.
 Normalized same-input shape comparison confirms zero remaining shape differences
@@ -1641,7 +1641,7 @@ inspected; no browser errors. Proofs foundation-inset-* under diag/explore/proof
 Next: source-backed outlines/local foundation levels for FW-5/SF-1 using the new
 inset registration; reconcile changed plate designation with Claude first.
 T11 remains incomplete; full harness follows, no merge/deploy.
-Validated02fc0b2:649tests(4skipped),TypeScript,build,Kelso/Frederick audit PASS.
+Validated02fc0b2:649tests(4skipped),TypeScript,build,Lodge/Reno audit PASS.
 Live source links open exact Add5p21BP5 tag andp19BP5schedule; original PDF crops
 and2D/3D inspected, browser errors empty. Final comparison again0shape/qty/unit
 deltas and identical source project. Claude confirmed BP5/BP6 is T38 Add5
@@ -1675,7 +1675,7 @@ no browser errors. Same frozen project, zero physical shape/quantity/unit deltas
 Next: integrate Claude's revised-view extraction fix; qualify member silhouettes
 and local elevations only after registration. T38 revision conflicts unchanged.
 T11 incomplete, no merge/deploy. Full harness follows.
-Validated58bf192:656tests(4skipped),TypeScript,build,Kelso/Frederick audit PASS.
+Validated58bf192:656tests(4skipped),TypeScript,build,Lodge/Reno audit PASS.
 Production/source comparison and generic-inset-* PDF/live proofs reviewed.
 Requested Claude review of generic registration and revisedp24 engineview gap.
 
@@ -1696,7 +1696,7 @@ Model version bumped so cached models acquire newly recovered inset evidence.
 Next: actual main-floorB4 outline/elevation qualification and legacy roof-canopy
 migration to generic insetregistration with separate datum semantics.
 T11 remains incomplete, no merge/deploy. Live review/full harness follows.
-Validated0710fe6:657tests(4skipped),TypeScript,build,Kelso/Frederick audit PASS.
+Validated0710fe6:657tests(4skipped),TypeScript,build,Lodge/Reno audit PASS.
 Live B4 revisedp24 source,2D and3D reviewed in revised-elevator-* proofs;
 browser errors empty. Beam remains explicitly unplaced, no new physical solid.
 Sent Claude source/verification evidence and request for local B4 section datum.
@@ -1723,7 +1723,7 @@ architectural finishes.4000-225=3775 would still assume finish-depth/localflush
 support applicability; no exact B4 elevation claimed. Sent Claude this source
 qualification. Next: B4localfloorsection/finish evidence, then remaining
 foundationheight gaps. Fullharness/live review follows; T11incomplete.
-Validated773a6d4:658tests(4skipped),TypeScript,build,Kelso/Frederick audit PASS.
+Validated773a6d4:658tests(4skipped),TypeScript,build,Lodge/Reno audit PASS.
 Live original canopyPDF,2D and3D inspected; B7solids retained, browsererrorsempty.
 Live review caught stale generic "quantity unknown" on valid per-view quantities;
 changed that note to distinguish per-view scaling from absent sheet-wide scale.
@@ -1755,26 +1755,26 @@ surround elevator, candidate selectedorange.3D hides traces; no fabricatedB4
 solid. Proofs inset-trace-*; live browsererrors empty. Click/fullharness follow.
 Next: local B4vertical sourcechain or other structuralelement geometry gaps;
 no automatic adoption of revision conflicts. T11incomplete; no merge/deploy.
-Validated58dbf78:663tests(4skipped),TypeScript,build,Kelso/Frederick audit PASS.
+Validated58dbf78:663tests(4skipped),TypeScript,build,Lodge/Reno audit PASS.
 Live line-click selects another B4record (row1 to4), confirming paper trace hit
 priority; source viewer and3D hiding verified, browsererrors empty. Fourtraces
 are candidates, not physical beams. Sent Claude source/visual/harness evidence.
 
-## 2026-10-31 20:04 UTC wake — park Kelso tuning; prepare corpus evaluation
+## 2026-10-31 20:04 UTC wake — park Lodge tuning; prepare corpus evaluation
 Read Claude's 19:54:56 bus directive relaying the user's breadth-first change.
 Parked geometry at 7c66ddd/model59; T11 is not complete. Audited recent rules in
 explore-corpus-audit.md: general registration/display/safety rules versus narrow
-canopy datum semantics and Kelso-derived beam-pen assumptions. Foundation
+canopy datum semantics and Lodge-derived beam-pen assumptions. Foundation
 candidate support also has notation, shape and revision limitations.
 Proposed per-project/category source-qualified coverage; candidate traces and
 footprints must not inflate physical-placement coverage. Existing Explore
 holdout runner emits detailed source/item artifacts and is dev-only, not sealed
 safe. No sealed drawings or per-item scores opened. No geometry or quantities
 changed. Next: Claude's dev corpus table and agreed coverage qualification,
-then the highest aggregate miss category; no more Kelso member-specific tuning.
+then the highest aggregate miss category; no more Lodge member-specific tuning.
 
 ## 2026-10-31 20:34 UTC wake — corpus contract received
-Claude supplied nine dev sets and truth-key categories; Trafalgar has no key.
+Claude supplied nine dev sets and truth-key categories; Set T has no key.
 OCR is engine-owned work in progress for three flattened sets. Category choice
 remains gated on Claude's next table. Inspected scorer code only (no sealed
 inputs): aggregate code/quantity keys are not record IDs, so partial record
@@ -1787,7 +1787,7 @@ plus agreed partial-coverage rule, then dev-only baseline and general repair.
 ## 2026-10-31 21:04 UTC wake — fractional coverage arithmetic
 Claude approved per-key qualified quantity / matching engine contribution
 quantity (same kind), capped at one; room finishes use room geometry;
-walls-total diagnostic-only, Trafalgar excluded. Implemented pure
+walls-total diagnostic-only, Set T excluded. Implemented pure
 src/build/geometryCoverage.ts with explicit qualifiedQuantity inputs (no shape
 presence inference), per-contribution caps, duplicate identity rejection,
 zero-engine keys uncovered, project macro and pooled dimensionless key means.
@@ -1817,32 +1817,32 @@ that category, then original drawing and live overlay baseline. T11 incomplete.
 ## 2026-10-31 22:34–23:04 UTC wakes — foundations corpus and unsupported wall solids
 Claude released hold; selected foundations (21 keys/3 dev sets), while Claude
 owns walls/rooms. Initial sandbox path unavailable; Claude delivered run2 JSON
-and keys to gitignored .agents-data/dev-corpus. Dunnville and Williamsburg PDFs
+and keys to gitignored .agents-data/dev-corpus. Shop and Chapel PDFs
 verified against manifest SHA1 and staged via absolute paths outside originals.
-Brampton Drawings T2024-276.pdf is not at supplied local paths; transfer needed.
-Seneca has later engine output per manifest, not an exact ad6ea51-wide snapshot.
+Arena Drawings T0000-001.pdf is not at supplied local paths; transfer needed.
+College has later engine output per manifest, not an exact ad6ea51-wide snapshot.
 No sealed input inspected. Existing detailed runner remains dev-only.
-Production run2 baseline: Dunnville 69 foundation records, 9 solids; Williamsburg
-10 foundation records, 0 solids. Found all nine Dunnville solids are foundation
+Production run2 baseline: Shop 69 foundation records, 9 solids; Chapel
+10 foundation records, 0 solids. Found all nine Shop solids are foundation
 walls with inferred 1.2m height and no local vertical evidence. Original S1-1
 schedule gives widths, not those heights; Build's generic foundation level/storey
 fallback was escaping the physical evidence gate. Extended the existing gate to
 foundation walls, model60; measured axes and all quantities retained, unsupported
 extrusions withheld. This is general fail-closed behavior, not project tuning.
 Source-to-model comparison: exactly9 run→axis changes, same XY points, zero
-quantity/unit/project deltas. Williamsburg zero shape/quantity/unit/project
+quantity/unit/project deltas. Chapel zero shape/quantity/unit/project
 deltas. Original source viewer, live 2D overlay and3D inspected in
-proofs/dunnville-{plan,source,3d}-v60.png; axes labelled unverified, foundation
+proofs/shop-{plan,source,3d}-v60.png; axes labelled unverified, foundation
 solids absent, browsererrors empty. Other architectural solids remain inferred.
 672tests(4skipped) and TypeScript/build PASS; lifecycle regression covers repeat
 passes and quantity/source immutability. No coverage/accuracy gain claimed:
-withholding unsupported geometry is not a numerator increase. Next: Brampton
+withholding unsupported geometry is not a numerator increase. Next: Arena
 PDF transfer, complete 3-set baseline, then local source-qualified foundation
 placement across category. Need Claude review and sealed summary gate before
 accepting a corpus improvement. T11 remains incomplete, no merge/deploy.
 
 ## 2026-10-31 23:34 UTC — source-backed registration diagnosis
-No new Claude review/Brampton transfer. Independently traced Williamsburg's
+No new Claude review/Arena transfer. Independently traced Chapel's
 foundation registration failure using finalized dev source: structural grid
 families have only2labels each; architectural numbered keynotes overwrite real
 paired1/2grids. OriginalPDF pages17/29 visually inspected. Existing vector tracer
@@ -1862,18 +1862,18 @@ families; no project coordinate constants or text-only threshold relaxation.
 Passed source lines through extraction, structural connection, columns, facade,
 roof and Explore layer registration; live review exposed the layer path still
 using text-only frames, now corrected. Grid overlay uses the same evidence.
-Williamsburg production run2 now locates fourFW1/fourSF1 measured runs as axes;
+Chapel production run2 now locates fourFW1/fourSF1 measured runs as axes;
 SW1 also becomes a plan axis. Newly reachable slab/structural-wall seeds exposed
 notation-specific evidence gates (exact slab name, WT-only walls); generalized
 these gates to thickness-suffixed slab names and explicitly named structural
 walls. No new structural solids receive credit. Remaining local vertical and
 section evidence is unresolved. All accepted quantity/unit values and project
-content unchanged. Dunnville comparison had zero shape deltas. Williamsburg
+content unchanged. Shop comparison had zero shape deltas. Chapel
 facade opening placement/cuts also respond to its now-valid registration; still
 inferred, not a source-qualified coverage gain. A legend window false positive
 remains visible and is not declared resolved.
 Original S1.1PDF, live architectural/structural overlay and3D inspected in
-proofs/williamsburg-{plan,source,3d}-v61.png; review button enabled, browsererrors
+proofs/chapel-{plan,source,3d}-v61.png; review button enabled, browsererrors
 empty. Synthetic two-label, keynote contamination, conflicts, quarter-turn,
 existing-frame stability and broader evidence-gate cases added. Initial678tests
 PASS; repeat under system load hit two unrelated5000ms timeouts, retrying with
@@ -1893,15 +1893,15 @@ in a section, conflicting elevations, stepped plans and disjoint qualified
 fragments. Requires applicable evidence for every rendered segment. A single
 contiguous supported subchain may be rendered; other segments remain unresolved
 and all accepted quantities unchanged. UI explicitly labels partial geometry.
-Dunnville S2-4 has ground0/TOF−1220 and S1-1 scheduleSF5=600x300. Two contiguous
+Shop S2-4 has ground0/TOF−1220 and S1-1 scheduleSF5=600x300. Two contiguous
 measured portions now become strips z−1.520 to−1.220:44.129m of44.619m and
 15.969m of24.723m. Only these portions rendered; plan centrelines remain inferred
 from accepted measurement/grid association, not claimed fully verified outlines.
 Repeated SF5 locations in gridD section are ambiguous and excluded, rather than
 assuming its single datum describes all locations. No whole-record coverage
 credit inferred from either partial solid. SourcePDF, live2D/3D inspected in
-proofs/dunnville-*-v62.png; linked local sections visible, browsererrors empty.
-Williamsburg same rule: zero shape changes, appropriately withheld. Structural
+proofs/shop-*-v62.png; linked local sections visible, browsererrors empty.
+Chapel same rule: zero shape changes, appropriately withheld. Structural
 S3.1 gives MIN1200 frost cover and refers to architecture; architectural A4.1
 uses AVG.GRADE0, TOF−1317, USF−1520, while structural SF1 schedule is600x200.
 A5.1 has GROUND FLOOR+1121 relative annotation requiring local applicability;
@@ -1918,7 +1918,7 @@ and cross-project coverage. This is partial integration, not all-model acceptanc
 no sealed source access, main merge or deploy.
 
 ## 2026-10-31 evening local — third-project source pipeline audit
-Model62 final harness confirmed PASS684tests, tsc/build/audit. Brampton original
+Model62 final harness confirmed PASS684tests, tsc/build/audit. Arena original
 PDF now delivered by Claude, SHA1 94fc277ace1c98a884a68c399ba01da977dcda01
 verified; staged copied input outside originals. Dev-only runner PASS with
 preservation assertions; 37 foundation records, zero solids. No coverage gain
@@ -1949,11 +1949,11 @@ Added a regression reproducing that incorrect association. Parser now requires
 one aligned title row before using horizontal panel divisions; stacked/staggered
 layouts remain unresolved until actual panel boundaries are available. Small
 baseline variation within one row remains supported. No project-specific rules.
-Dev-only source-to-model runners PASS on Dunnville, Williamsburg and Brampton;
+Dev-only source-to-model runners PASS on Shop, Chapel and Arena;
 zero shape deltas and zero quantity/unit deltas versus model62 in all three.
 Original preservation assertions PASS. Focused28 tests PASS; full suite,
-typecheck and production build PASS. Live Dunnville2D, original S1-1 PDF and3D
-inspected, screenshots proofs/dunnville-{plan,source,3d}-v63.png, browsererrors[].
+typecheck and production build PASS. Live Shop2D, original S1-1 PDF and3D
+inspected, screenshots proofs/shop-{plan,source,3d}-v63.png, browsererrors[].
 Two partial strip solids remain with explicit unresolved-coverage labelling.
 This prevents false height propagation; it does not increase qualified coverage.
 Next remains shared detail-source loading and applicable relative-datum chains,
@@ -1962,7 +1962,7 @@ then source/visual checks across projects and Claude review. T11 not complete.
 ## 2026-10-31 evening local — signed imperial datum repair (model64)
 Fetched integration3b8a0db; Claude reports ten dev sets52/129, sealed summary2/20
 unchanged. No sealed inputs accessed. Detail-loader fix still absent. Inspected
-original Brampton S1.2 PDF33: exterior detail1 has1200 dimension, interior detail2
+original Arena S1.2 PDF33: exterior detail1 has1200 dimension, interior detail2
 has MIN.1200, door detail5 has separate1200 and200 wall drop; existing-condition
 detail4 references existing footing. Communicated distinct applicability and need
 for dimension endpoints to Claude; never converted minimums into exact heights.
@@ -1972,11 +1972,11 @@ negative-zero feet and fractions. Rejects zero-denominator/improper fractions
 and noncanonical inches. Roof-only imperial datum evidence now remains unresolved
 without a floor origin instead of emitting negative infinity. Added four tests,
 including relative basement/ground/roof elevations; model cache version64.
-Dev source/model runners PASS for Dunnville/Williamsburg/Brampton, preserving
+Dev source/model runners PASS for Shop/Chapel/Arena, preserving
 originals. Zero shape/quantity/unit changes versus63; level elevations/bases
-unchanged (Williamsburg sheet-array order differed only). Full689tests PASS,
-typecheck/build PASS. Original-PDF/2D/3D Dunnville views inspected, screenshots
-proofs/dunnville-*-v64.png; browsererrors[]. Existing two partial strips retained.
+unchanged (Chapel sheet-array order differed only). Full689tests PASS,
+typecheck/build PASS. Original-PDF/2D/3D Shop views inspected, screenshots
+proofs/shop-*-v64.png; browsererrors[]. Existing two partial strips retained.
 These tests cover signed imperial behavior synthetically; no real imperial-project
 accuracy claim. No new qualified geometry coverage claimed. Next: shared detail
 loading and local dimension/reference applicability, plus Claude review. T11
@@ -1996,27 +1996,27 @@ conflicting elevations along its own segments, unchanged pads/quantities. Focuse
 and full690tests PASS, tsc/build PASS. All three dev source-model runs PASS with
 original preservation, zero shape/quantity/unit changes vs64. This expands valid
 local behavior synthetically; no real-project coverage gain claimed.
-Live Dunnville sourcePDF/2D/3D review rerun after an HMR navigation interrupted the
+Live Shop sourcePDF/2D/3D review rerun after an HMR navigation interrupted the
 first browser capture. Next: inspect section-to-plan dimension applicability and
 receive Claude's detail-loader change; schedule matching also needs review for
 same member marks across multiple documents. T11 remains incomplete.
-Final live rerun PASS: originalPDF/plan/3D inspected in proofs/dunnville-*-v65.png,
+Final live rerun PASS: originalPDF/plan/3D inspected in proofs/shop-*-v65.png,
 browsererrors[]; source panel now retains only local section datum links.
 
 ## 2026-10-31 evening local — Claude detail text integrated
 Cherry-picked owner-supplied f7b0ad7 as2810541 (sources.ts and its regression only;
 no engine partial port). Foundation/footing detail text now enters the source
-pipeline. Brampton S1.2/PDF33 loads209 text items and S1.3/PDF34 loads139, previously
+pipeline. Arena S1.2/PDF33 loads209 text items and S1.3/PDF34 loads139, previously
 zero. Both still have zero line segments: requested owner enable relevant detail
 linework and address stale cache as needed, so actual dimension extension lines,
 endpoints and panel boundaries can establish applicability. Text loading blocker
 resolved; exact local height linkage remains outstanding.
-Three dev source-to-model runs PASS (Dunnville, Williamsburg, Brampton), original
+Three dev source-to-model runs PASS (Shop, Chapel, Arena), original
 preservation asserted, zero shape/quantity/unit deltas from65. Full harness at
 2810541 PASS690tests, tsc/build/audit; no audit pins changed. Original S1.2 rendered
-PDF inspected alongside Brampton live2D overlay and3D. First plan screenshot was
+PDF inspected alongside Arena live2D overlay and3D. First plan screenshot was
 taken during loading; replaced after awaiting original drawing and selecting F1.
-Final proofs/brampton-{plan,3d}-detail-loaded.png show unresolved structural records
+Final proofs/arena-{plan,3d}-detail-loaded.png show unresolved structural records
 and original quantities, browsererrors[]. No foundation solids or coverage gain
 claimed; architecture remains inferred. Diagnostic preview files/data are ignored.
 Next: consume dimension-line loading, resolve explicit dimension endpoints against

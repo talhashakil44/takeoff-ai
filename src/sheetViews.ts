@@ -7,7 +7,7 @@ import { parseScale } from './units';
 export type Box = [number, number, number, number];
 
 /**
- * One drawing on a sheet that holds several at different scales (Kelso S2.1: the low and high
+ * One drawing on a sheet that holds several at different scales (Lodge S2.1: the low and high
  * roof framing plans at 1:100, the canopy framing plan at 1:50): where its linework lies, and the
  * scale noted under its title.
  */
@@ -127,7 +127,7 @@ export function sheetViews(texts: PageText[], segs: Segment[], width: number, he
       return cx >= b[0] && cx <= b[2] && top >= b[1] && top <= b[3] + Math.max(30, t.h * 4);
     });
     const labels = new Set(mine.map((x) => x.label));
-    // Drawings at different scales joined by a line running from one into the other (Kelso
+    // Drawings at different scales joined by a line running from one into the other (Lodge
     // Addendum 5 S2.0: the elevator plan and the main plan): split at the emptiest column or row
     // of the body between their titles, where only a few lines cross, once.
     if (labels.size > 1) {

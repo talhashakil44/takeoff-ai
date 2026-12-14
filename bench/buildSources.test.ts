@@ -20,7 +20,7 @@ const root = process.env.BUILD_PROJECTS_ROOT;
 it.skipIf(!root)(
   'reduced drawing evidence builds the same model and plan, and hashes fast',
   async () => {
-    for (const key of ['Kelso', '84 Frederick']) {
+    for (const key of ['Lodge', 'Reno']) {
       const folder = readdirSync(root!).find((n) => n.startsWith(`${key} demo`));
       expect(folder, `Missing ${key} demo`).toBeTruthy();
       const base = join(root!, folder!);

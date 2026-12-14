@@ -24,12 +24,12 @@ On the current read-only refreshed demos:
 
 | Project | Electrical tag points | Tag-based rough-in activities | Earliest finish |
 | --- | ---: | --- | --- |
-| Kelso (2,098 measurements) | 641 | L1 256 points / 9 d; L2 334 / 12 d; Roof 4 / 1 d; unplaced 47 / 2 d | 2027-08-05 |
-| 84 Frederick (2,806 measurements) | 0 | None; existing GFA suggestion still available | 2025-08-07 |
+| Lodge (2,098 measurements) | 641 | L1 256 points / 9 d; L2 334 / 12 d; Roof 4 / 1 d; unplaced 47 / 2 d | 2027-08-05 |
+| Reno (2,806 measurements) | 0 | None; existing GFA suggestion still available | 2025-08-07 |
 
-The 47 Kelso unplaced points are 2 tags from E0-01 Site Plan and 45 from
+The 47 Lodge unplaced points are 2 tags from E0-01 Site Plan and 45 from
 E3-04 Enlarged Plans. They remain explicitly unplaced; no building level is
-invented. The added rough-in does not move Kelso's current finish, which is
+invented. The added rough-in does not move Lodge's current finish, which is
 driven by other work. Both demo finish dates are from the refreshed-demo audit
 with the saved setup and no new accepted allowances. Original project JSON
 and PDFs were not edited.

@@ -2,15 +2,15 @@ import type { Doc, Project, Sheet } from './model';
 import { typeTotals, type TypeTotals } from './quantities';
 
 /**
- * The building a drawing set is for, read from its file name: "VB07_Compiled_Drawings" is
- * VB07, "Building B - Arch" is Building B. Otherwise the file name itself.
+ * The building a drawing set is for, read from its file name: "BX07_Compiled_Drawings" is
+ * BX07, "Building B - Arch" is Building B. Otherwise the file name itself.
  */
 export function guessBuilding(name: string): string {
   const stem = name.replace(/\.pdf$/i, '').trim();
   const words = stem.replace(/[_]+/g, ' ');
   const named = words.match(/\b(?:building|bldg|block|tower|phase|wing|pavilion)\.?\s*[-#]?\s*[A-Z0-9]{1,4}\b/i);
   if (named) return named[0].replace(/\s+/g, ' ').replace(/^bldg\.?/i, 'Building');
-  // A building code: VB07, B12, T2 — letters and a number, standing on its own.
+  // A building code: BX07, B12, T2 — letters and a number, standing on its own.
   const code = words.split(/[\s\-–,()]+/).find((w) => /^[A-Z]{1,3}\d{1,4}[A-Z]?$/.test(w));
   return code ?? stem;
 }
