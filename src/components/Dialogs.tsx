@@ -7,7 +7,24 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 type Request =
   | { kind: 'text'; title: string; hint?: string; initial: string; resolve: (v: string | null) => void }
   | { kind: 'confirm'; title: string; confirmLabel: string; danger: boolean; resolve: (v: boolean) => void }
-  | { kind: 'notice'; title: string; resolve: () => void };
+  | { kind: 'notice'; title: string; resolve: () => void }
+  | {
+      kind: 'textChoice';
+      title: string;
+      hint?: string;
+      initial: string;
+      choices: Choice[];
+      choice: string;
+      confirmLabel: string;
+      resolve: (v: { text: string; choice: string } | null) => void;
+    };
+
+/** One option of a dialog's radio list. */
+export interface Choice {
+  value: string;
+  label: string;
+  hint?: string;
+}
 
 /** Closes a dialog with Esc, as every Mac sheet does. */
 export function useEscape(onEscape: () => void) {
@@ -47,6 +64,25 @@ export function askConfirm(title: string, opts: { confirmLabel?: string; danger?
   );
 }
 
+/** A name to type and one option to pick (Duplicate: the copy's name, with or without its takeoffs). */
+export function askTextChoice(
+  title: string,
+  opts: { initial?: string; hint?: string; choices: Choice[]; choice?: string; confirmLabel?: string },
+): Promise<{ text: string; choice: string } | null> {
+  return new Promise((resolve) =>
+    open({
+      kind: 'textChoice',
+      title,
+      hint: opts.hint,
+      initial: opts.initial ?? '',
+      choices: opts.choices,
+      choice: opts.choice ?? opts.choices[0]?.value ?? '',
+      confirmLabel: opts.confirmLabel ?? 'OK',
+      resolve,
+    }),
+  );
+}
+
 export function notify(title: string): Promise<void> {
   return new Promise((resolve) => open({ kind: 'notice', title, resolve }));
 }
@@ -60,26 +96,29 @@ export function DialogHost() {
     () => current,
   );
   const [value, setValue] = useState('');
+  const [choice, setChoice] = useState('');
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (req?.kind === 'text') {
+    if (req?.kind === 'text' || req?.kind === 'textChoice') {
       setValue(req.initial);
       window.setTimeout(() => input.current?.select(), 0);
     }
+    if (req?.kind === 'textChoice') setChoice(req.choice);
   }, [req]);
 
   if (!req) return null;
 
   const cancel = () => {
     close();
-    if (req.kind === 'text') req.resolve(null);
+    if (req.kind === 'text' || req.kind === 'textChoice') req.resolve(null);
     else if (req.kind === 'confirm') req.resolve(false);
     else req.resolve();
   };
   const accept = () => {
     close();
     if (req.kind === 'text') req.resolve(value);
+    else if (req.kind === 'textChoice') req.resolve({ text: value, choice });
     else if (req.kind === 'confirm') req.resolve(true);
     else req.resolve();
   };
@@ -105,6 +144,23 @@ export function DialogHost() {
             {req.hint && <p className="muted">{req.hint}</p>}
           </>
         )}
+        {req.kind === 'textChoice' && (
+          <>
+            <input id="dialog-text" ref={input} value={value} onChange={(e) => setValue(e.target.value)} aria-label="Name" />
+            {req.hint && <p className="muted">{req.hint}</p>}
+            <div className="dialog-choices" role="radiogroup">
+              {req.choices.map((c) => (
+                <label key={c.value} className="dialog-choice">
+                  <input type="radio" name="dialog-choice" value={c.value} checked={choice === c.value} onChange={() => setChoice(c.value)} />
+                  <span>
+                    <b>{c.label}</b>
+                    {c.hint && <span className="muted"> {c.hint}</span>}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </>
+        )}
         <div className="row-actions">
           <div className="spacer" />
           {req.kind !== 'notice' && (
@@ -112,8 +168,8 @@ export function DialogHost() {
               Cancel
             </button>
           )}
-          <button type="submit" className={req.kind === 'confirm' && req.danger ? 'danger-solid' : 'on'} autoFocus={req.kind !== 'text'}>
-            {req.kind === 'confirm' ? req.confirmLabel : 'OK'}
+          <button type="submit" className={req.kind === 'confirm' && req.danger ? 'danger-solid' : 'on'} autoFocus={req.kind !== 'text' && req.kind !== 'textChoice'}>
+            {req.kind === 'confirm' || req.kind === 'textChoice' ? req.confirmLabel : 'OK'}
           </button>
         </div>
       </form>

@@ -14,6 +14,9 @@ import type { Link } from '../graph/graph';
 
 export type Tool = 'select' | 'box' | 'measure' | 'calibrate' | 'cutout' | 'fill' | 'symbol' | 'trace';
 
+/** How long a press is held still, in the area or cutout tool, before it drags out a rectangle. */
+export const HOLD_MS = 2000;
+
 const FILL_FAILURES = {
   'on-wall': 'That click landed on a wall. Click inside the room.',
   'not-closed':
@@ -95,7 +98,16 @@ export function Viewer(props: Props) {
   const move = useRef<{ id: string; from: Pt; points: Pt[]; holes: Pt[][]; moved: boolean; sx: number; sy: number } | null>(null);
   /** The box being dragged with Count symbols. */
   /** A box being dragged: around a symbol to count, or over takeoffs to select (`add` with Shift). */
-  const [band, setBand] = useState<{ a: Pt; b: Pt; select?: boolean; add?: boolean } | null>(null);
+  const [band, setBand] = useState<{ a: Pt; b: Pt; select?: boolean; add?: boolean; rect?: boolean } | null>(null);
+  /** Press and hold with the area (or cutout) tool: after HOLD_MS still, the press drags out a rectangle. */
+  const hold = useRef<number | null>(null);
+  const stopHold = () => {
+    if (hold.current !== null) window.clearTimeout(hold.current);
+    hold.current = null;
+  };
+  useEffect(() => () => {
+    if (hold.current !== null) window.clearTimeout(hold.current);
+  }, []);
   const [hover, setHover] = useState<{ pt: Pt; sx: number; sy: number } | null>(null);
   /** While a line or area is being drawn, the cursor near an edge scrolls the drawing that way. */
   const edge = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
@@ -433,6 +445,19 @@ export function Viewer(props: Props) {
       e.preventDefault();
       pan.current = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false, slack: clickTool && e.button === 0 && !spaceHeld.current ? 6 : 3 };
       svgRef.current!.setPointerCapture(e.pointerId);
+      // An area (or a cutout) not yet started: a press held still turns into a rectangle to drag.
+      // A click still places a boundary point, and a drag before then still pans.
+      const rectTool = (tool === 'measure' && activeType?.kind === 'area') || (tool === 'cutout' && selectedType?.kind === 'area');
+      if (rectTool && e.button === 0 && !spaceHeld.current && !draft.length && sheet) {
+        const { pt } = toPt(e);
+        stopHold();
+        hold.current = window.setTimeout(() => {
+          hold.current = null;
+          if (!pan.current || pan.current.moved) return;
+          pan.current = null;
+          setBand({ a: pt, b: pt, rect: true });
+        }, HOLD_MS);
+      }
     }
   };
 
@@ -471,7 +496,10 @@ export function Viewer(props: Props) {
     if (p) {
       const dx = e.clientX - p.sx;
       const dy = e.clientY - p.sy;
-      if (Math.abs(dx) + Math.abs(dy) > p.slack) p.moved = true;
+      if (Math.abs(dx) + Math.abs(dy) > p.slack) {
+        p.moved = true;
+        stopHold();
+      }
       if (p.moved) setView((v) => ({ ...v, x: p.vx + dx, y: p.vy + dy }));
       return;
     }
@@ -486,6 +514,11 @@ export function Viewer(props: Props) {
 
   /** A drag the browser took away (touch cancel, window lost focus) is dropped, not saved. */
   const cancelDrag = () => {
+    stopHold();
+    if (band?.rect) {
+      setBand(null);
+      return;
+    }
     if (move.current) {
       move.current = null;
       setEdit(null);
@@ -497,6 +530,20 @@ export function Viewer(props: Props) {
   };
 
   const onPointerUp = () => {
+    stopHold();
+    if (band?.rect) {
+      const { a, b } = band;
+      setBand(null);
+      // The click that ends the press must not also place a point.
+      suppressClick.current = true;
+      // Big enough to mean it (a few screen pixels each way): the four corners, as a drawn area.
+      if (Math.abs(b[0] - a[0]) * view.zoom > 4 && Math.abs(b[1] - a[1]) * view.zoom > 4) {
+        const ring: Pt[] = [a, [b[0], a[1]], b, [a[0], b[1]]];
+        if (tool === 'cutout' && selected) props.onAddHole(selected.id, ring);
+        else if (tool === 'measure' && activeType?.kind === 'area') props.onAdd(ring);
+      }
+      return;
+    }
     const mv = move.current;
     if (mv) {
       move.current = null;
@@ -863,6 +910,9 @@ export function Viewer(props: Props) {
               </g>
             );
           })()}
+          {band?.rect && (
+            <circle cx={band.a[0]} cy={band.a[1]} r={4 / z} fill={activeType?.color ?? '#0a84ff'} stroke="#fff" strokeWidth={1.5 / z} />
+          )}
           {band && (
             <rect
               className="band"

@@ -33,7 +33,7 @@ import { planWalls } from '../build/drawnWalls';
 import { gridAxes } from '../build/building';
 import { CATEGORIES, MATERIALS, bounds, shapeProblem, type Element3D, type Scene3D, type Shape3D } from '../scene3d/scene';
 import { MODEL_3D_INSTRUCTIONS } from '../scene3d/instructions';
-import { equivalentScale, parseScale } from '../units';
+import { equivalentScale, parseScale, typeInUnits, typeItemsInUnits } from '../units';
 
 /**
  * The tools an AI uses to drive Takeoff AI over MCP (the desktop app's server, electron/mcp.cjs,
@@ -650,9 +650,7 @@ async function dispatch(ctx: McpContext, name: string, a: Record<string, unknown
       const p = need(ctx);
       const units: Units = a.units === 'imperial' ? 'imperial' : a.units === 'metric' ? 'metric' : (() => { throw new ToolError('units must be metric or imperial.'); })();
       if (p.units === units) return text(`The project is already ${units}.`);
-      const f = units === 'imperial' ? 1 / 0.3048 : 0.3048;
-      const conv = (v: number | undefined) => (v === undefined ? v : Math.round(v * f * 1000) / 1000);
-      ctx.commit((q) => ({ ...q, units, types: q.types.map((t) => ({ ...t, height: conv(t.height) ?? 0, width: conv(t.width), depth: conv(t.depth), thickness: conv(t.thickness) })) }), 'Units (AI)');
+      ctx.commit((q) => ({ ...q, units, types: q.types.map((t) => typeInUnits(t, q.units, units)) }), 'Units (AI)');
       return text(`Project now in ${units}.${p.types.some((t) => t.items.some((i) => /\d*\.\d+|\b\d{2,}\b/.test(i.formula))) ? ' Numbers typed into material formulas were left as they are: check them.' : ''}`);
     }
 
@@ -683,7 +681,8 @@ async function dispatch(ctx: McpContext, name: string, a: Record<string, unknown
         kind,
         color: isColor(a.color) ? a.color : PALETTE[p.types.length % PALETTE.length],
         height: typeof a.height === 'number' && a.height > 0 ? a.height : p.units === 'metric' ? 3 : 10,
-        items: cleanItems(a.items) ?? [],
+        // Units in the project's system: an AI writing "SF" in a metric project gets m².
+        items: typeItemsInUnits({ items: cleanItems(a.items) ?? [] }, p.units).items,
         ...(typeof a.division === 'string' && (DIVISIONS as readonly string[]).includes(a.division) ? { division: a.division } : {}),
         ...(typeof a.description === 'string' && a.description.trim() ? { description: a.description.trim() } : {}),
       };
@@ -701,7 +700,7 @@ async function dispatch(ctx: McpContext, name: string, a: Record<string, unknown
       if (isColor(a.color)) patch.color = a.color;
       if (typeof a.description === 'string') patch.description = a.description;
       const items = cleanItems(a.items);
-      if (items) patch.items = items;
+      if (items) patch.items = typeItemsInUnits({ items }, p.units).items;
       if (!Object.keys(patch).length) throw new ToolError('Nothing to change.');
       ctx.commit((q) => ({ ...q, types: q.types.map((x) => (x.id === t.id ? { ...x, ...patch } : x)) }), 'Edit type (AI)');
       return text(`Updated "${patch.name ?? t.name}": ${Object.keys(patch).join(', ')}.`);

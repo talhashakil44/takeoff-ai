@@ -295,8 +295,10 @@ input[type='checkbox'] {
 }
 
 .app {
+  --left-pane: 252px;
+  --right-pane: 320px;
   display: grid;
-  grid-template-columns: 252px minmax(0, 1fr) 320px;
+  grid-template-columns: var(--left-pane) minmax(0, 1fr) var(--right-pane);
   grid-template-rows: 52px minmax(0, 1fr);
   height: 100%;
 }
@@ -394,6 +396,20 @@ input[type='checkbox'] {
 }
 .ai-button:hover:not(:disabled) {
   background: var(--ai-soft);
+}
+
+/* Folded side panels: the column closes and the panel keeps its place (and its state) unseen. */
+.app.left-folded {
+  --left-pane: 0px;
+}
+.app.right-folded {
+  --right-pane: 0px;
+}
+.app.left-folded > .sidebar,
+.app.right-folded > .inspector-pane {
+  visibility: hidden;
+  overflow: hidden;
+  border: 0;
 }
 
 /* ---------- Sidebar (source list) ---------- */
@@ -1866,6 +1882,22 @@ input.unit {
 .modal input#dialog-text {
   width: 100%;
 }
+.dialog-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dialog-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.dialog-choice input {
+  margin-top: 3px;
+}
 .row-actions {
   display: flex;
   align-items: center;
@@ -2170,7 +2202,8 @@ table.items th {
 }
 @media (max-width: 1180px) {
   .app {
-    grid-template-columns: 220px minmax(0, 1fr) 290px;
+    --left-pane: 220px;
+    --right-pane: 290px;
   }
   .project-name {
     width: 130px;
