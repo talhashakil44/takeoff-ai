@@ -3094,6 +3094,10 @@ button.link-button:hover {
   fill: color-mix(in srgb, var(--tag) 12%, transparent);
   stroke: color-mix(in srgb, var(--tag) 70%, transparent);
 }
+.viewer .link-box.note {
+  fill: color-mix(in srgb, var(--tag) 10%, transparent);
+  stroke: color-mix(in srgb, var(--tag) 70%, transparent);
+}
 .viewer .link-box.tag {
   stroke: color-mix(in srgb, var(--tag) 55%, transparent);
 }
@@ -3206,6 +3210,16 @@ button.link-button:hover {
 .follow-label {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* What a note tag's note says, under where it went, so it reads without zooming in. */
+.follow-detail {
+  display: block;
+  max-width: 560px;
+  margin-top: 2px;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-2);
 }
 .follow-steps {
   display: inline-flex;

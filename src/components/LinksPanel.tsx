@@ -4,6 +4,8 @@ import { nameOf, type DrawingGraph, type Link, type Place } from '../graph/graph
 import { describe, entryName, indexStats, norm, searchEntries, TAG_KINDS, type Entry, type TagKind } from '../smart/index';
 import { Icon } from './Icons';
 
+/** Note tags (D1, C3, keynote 12) and the notes they point at. */
+export const NOTE_COLOR = '#e8590c';
 export const kindColor = (k: TagKind) => TAG_KINDS.find((x) => x.kind === k)?.color ?? '#8e8e93';
 const kindLabel = (k: TagKind) => ({ door: 'Door', window: 'Window', room: 'Room', wall: 'Wall type', finish: 'Finish', item: 'Equipment', sheet: 'Detail' })[k];
 
@@ -11,7 +13,7 @@ const kindLabel = (k: TagKind) => ({ door: 'Door', window: 'Window', room: 'Room
 export interface Hit {
   label: string;
   sub: string;
-  kind: 'sheet' | 'view' | 'schedule' | TagKind;
+  kind: 'sheet' | 'view' | 'schedule' | 'note' | TagKind;
   to: Place[];
   entry?: Entry;
 }
@@ -33,6 +35,11 @@ export function searchGraph(g: DrawingGraph, byKey: Map<string, Entry>, q: strin
   if (s.length >= 3)
     for (const sc of g.index.schedules)
       if (sc.title.toLowerCase().includes(s)) out.push([2, { label: sc.title, sub: nameOf(g, sc.sheetId), kind: 'schedule', to: [{ sheetId: sc.sheetId, box: sc.box }] }]);
+  // Keyed notes by their code (D1) or, from three letters, by what they say (SIDING).
+  for (const nt of g.index.notes ?? []) {
+    const score = norm(nt.code) === n ? 0.5 : s.length >= 3 && nt.text.toLowerCase().includes(s) ? 3 : -1;
+    if (score >= 0) out.push([score, { label: `${nt.code} · ${nameOf(g, nt.sheetId)}`, sub: nt.text.length > 70 ? `${nt.text.slice(0, 67)}…` : nt.text, kind: 'note', to: [{ sheetId: nt.sheetId, box: nt.box, label: `${nt.code} in the ${nt.heading.toLowerCase()} (${nameOf(g, nt.sheetId)})` }] }]);
+  }
   for (const e of searchEntries(byKey, q, 10)) {
     const to = defs(e);
     if (!to.length && !g.index.places[e.key]?.length) continue;
@@ -44,7 +51,7 @@ export function searchGraph(g: DrawingGraph, byKey: Map<string, Entry>, q: strin
     .map((x) => x[1]);
 }
 
-const hitColor = (k: Hit['kind']) => (k === 'sheet' || k === 'view' ? '#0071e3' : k === 'schedule' ? '#8a3fc6' : kindColor(k));
+const hitColor = (k: Hit['kind']) => (k === 'sheet' || k === 'view' ? '#0071e3' : k === 'schedule' ? '#8a3fc6' : k === 'note' ? NOTE_COLOR : kindColor(k));
 
 interface BarProps {
   graph: DrawingGraph;
@@ -79,7 +86,7 @@ export function LinksBar(p: BarProps) {
           <Icon name="search" size={14} />
           <input
             value={q}
-            placeholder="Go to a sheet, detail, schedule or tag: A5.0, P3, D101, door schedule"
+            placeholder="Go to a sheet, detail, schedule, tag or note: A5.0, P3, D101, C1, door schedule"
             aria-label="Go to"
             onChange={(e) => {
               setQ(e.target.value);
@@ -171,6 +178,17 @@ export function LinksBar(p: BarProps) {
                 Type legends <span className="muted">· {p.graph.index.legends.filter((l) => l.sheetId === id).map((l) => l.code).join(', ')}</span>
               </li>
             ))}
+            {[...new Set((p.graph.index.notes ?? []).map((n) => n.sheetId))].map((id) => {
+              const ns = (p.graph.index.notes ?? []).filter((n) => n.sheetId === id);
+              return (
+                <li key={`notes${id}`}>
+                  <button className="link-button" onClick={() => p.onGo([{ sheetId: id, box: [0, 0, 1e6, 1e6] }], nameOf(p.graph, id))}>
+                    {nameOf(p.graph, id)}
+                  </button>{' '}
+                  {[...new Set(ns.map((n) => n.heading))].join(', ')} <span className="muted">· {ns.map((n) => n.code).join(', ')}</span>
+                </li>
+              );
+            })}
           </ul>
           <p className="muted small">Everything is read from the drawings’ own text. A scanned set has no text to read.</p>
           <button className="secondary small" onClick={p.onRebuild}>
@@ -185,7 +203,7 @@ export function LinksBar(p: BarProps) {
 interface FollowProps {
   graph: DrawingGraph;
   /** Where the last link went: its places and which one is shown. */
-  trail: { label: string; to: Place[]; i: number; entry?: Entry };
+  trail: { label: string; to: Place[]; i: number; entry?: Entry; detail?: string };
   onStep: (i: number) => void;
   onDetails?: () => void;
   onClose: () => void;
@@ -199,6 +217,7 @@ export function FollowBar({ graph, trail, onStep, onDetails, onClose }: FollowPr
       <span className="follow-label">
         <strong>{trail.label}</strong>
         <span className="muted"> → {here?.label ?? nameOf(graph, here?.sheetId ?? '')}</span>
+        {trail.detail && <span className="follow-detail">{trail.detail.split('\n')[trail.detail.includes('\n') ? trail.i : 0] ?? trail.detail}</span>}
       </span>
       {trail.to.length > 1 && (
         <span className="follow-steps">
@@ -318,7 +337,10 @@ export function linkTitle(l: Link, g: DrawingGraph): string {
   const where = p?.label ?? (p ? nameOf(g, p.sheetId) : '');
   switch (l.kind) {
     case 'definition':
+      if (l.node.startsWith('note:')) return `${l.label}: drawn in ${l.to.length} place${l.to.length === 1 ? '' : 's'}`;
       return `${l.label}: tagged in ${l.to.length} place${l.to.length === 1 ? '' : 's'}`;
+    case 'note':
+      return `${l.label} → ${where}\n${l.detail ?? ''}`.trim();
     case 'view':
       return `${l.label}: called out from ${l.to.length} place${l.to.length === 1 ? '' : 's'}`;
     default:

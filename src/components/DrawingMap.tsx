@@ -43,7 +43,7 @@ const tradeOf = (name: string) => {
 };
 const colorOf = (t: string) => TRADES[t]?.[1] ?? '#8e8e93';
 const tradeName = (t: string) => TRADES[t]?.[0] ?? (t === '#' ? 'Other' : t);
-const KIND_LABEL: Record<LinkKind, string> = { callout: 'Detail bubble', sheet: 'Sheet reference', schedule: 'Schedule reference', tag: 'Tag → definition', definition: 'Definition', view: 'Drawing title' };
+const KIND_LABEL: Record<LinkKind, string> = { callout: 'Detail bubble', sheet: 'Sheet reference', schedule: 'Schedule reference', tag: 'Tag → definition', definition: 'Definition', view: 'Drawing title', note: 'Note tag → note' };
 
 interface Props {
   graph: DrawingGraph;
@@ -57,7 +57,7 @@ export function DrawingMap({ graph, currentSheet, onOpenSheet, onGo, onClose }: 
   const [tab, setTab] = useState<'map' | 'table'>('map');
   const [hover, setHover] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
-  const [kinds, setKinds] = useState<Set<LinkKind>>(new Set(['callout', 'sheet', 'schedule']));
+  const [kinds, setKinds] = useState<Set<LinkKind>>(new Set(['callout', 'sheet', 'schedule', 'note']));
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
 
@@ -125,7 +125,7 @@ export function DrawingMap({ graph, currentSheet, onOpenSheet, onGo, onClose }: 
           </button>
         </div>
         <div className="map-kinds">
-          {(['callout', 'sheet', 'schedule', 'tag'] as LinkKind[]).map((k) => (
+          {(['callout', 'sheet', 'schedule', 'note', 'tag'] as LinkKind[]).map((k) => (
             <label key={k}>
               <input type="checkbox" checked={kinds.has(k)} onChange={() => toggle(k)} /> {KIND_LABEL[k]}
             </label>

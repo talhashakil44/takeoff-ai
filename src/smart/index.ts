@@ -3,6 +3,7 @@ import type { Sheet } from '../model';
 import type { PageText } from '../pageText';
 import { pause, perSheet, type SetAccess } from '../automate/set';
 import { readAbbreviations, readTypeLegends, type LegendEntry } from './legends';
+import { readKeyedNotes, type KeyedNote } from './notes';
 import { columnName, readSchedules, type Schedule, type ScheduleRow } from './schedules';
 
 /**
@@ -32,9 +33,15 @@ export interface IndexedLegend extends LegendEntry {
   kind: TagKind;
 }
 
+export interface IndexedNote extends KeyedNote {
+  sheetId: string;
+}
+
 export interface DrawingIndex {
   schedules: IndexedSchedule[];
   legends: IndexedLegend[];
+  /** Keyed notes (D1 in the DEMOLITION NOTES, keynote 12), each on its sheet. Absent in an index read before notes were. */
+  notes?: IndexedNote[];
   abbreviations: Record<string, string>;
   /** Where each tag is on the set: entry key → sheet id → times. */
   where: Record<string, Record<string, number>>;
@@ -96,16 +103,18 @@ function kindOfLegend(l: LegendEntry): TagKind {
 
 const SCHEDULE_HINT = /\bSCHEDULE\b|ASSEMBLIES|\bTYPES?\b/i;
 const LEGEND_HINT = /\b(TYPES?|ASSEMBL(Y|IES)|LEGEND|ELEVATIONS|CONSTRUCTION)\b/i;
+const NOTES_HINT = /\b(NOTES|KEY\s*NOTES?|KEYED)\b/i;
 
 /** Reads a sheet's schedules, legends and abbreviations into the index. */
 export function readSheetInto(index: DrawingIndex, sheet: Sheet, texts: PageText[], segs: Segment[]) {
   const schedules = readSchedules(texts, segs);
   for (const s of schedules) index.schedules.push({ ...s, sheetId: sheet.id });
   for (const l of readTypeLegends(texts, segs, schedules.map((s) => s.box))) index.legends.push({ ...l, sheetId: sheet.id, kind: kindOfLegend(l) });
+  for (const n of readKeyedNotes(texts, schedules.map((s) => s.box))) (index.notes ??= []).push({ ...n, sheetId: sheet.id });
   for (const [a, m] of readAbbreviations(texts)) if (!index.abbreviations[a]) index.abbreviations[a] = m;
 }
 
-export const emptyIndex = (): DrawingIndex => ({ schedules: [], legends: [], abbreviations: {}, where: {}, places: {}, sheets: 0 });
+export const emptyIndex = (): DrawingIndex => ({ schedules: [], legends: [], notes: [], abbreviations: {}, where: {}, places: {}, sheets: 0 });
 
 /** Reads the whole set: its schedules and legends, then where each tag is on every sheet. */
 export async function buildIndex(sheets: Sheet[], access: SetAccess, texts = new Map<string, PageText[]>()): Promise<DrawingIndex> {
@@ -117,7 +126,11 @@ export async function buildIndex(sheets: Sheet[], access: SetAccess, texts = new
     await perSheet(access, s, async () => {
       const t = await access.texts(s);
       texts.set(s.id, t);
-      if (!t.some((x) => SCHEDULE_HINT.test(x.str) || LEGEND_HINT.test(x.str) || /^ABBREVIATIONS?:?$/i.test(x.str.trim()))) return;
+      if (!t.some((x) => SCHEDULE_HINT.test(x.str) || LEGEND_HINT.test(x.str) || /^ABBREVIATIONS?:?$/i.test(x.str.trim()))) {
+        // Notes alone need no linework: their codes and lines are text.
+        if (t.some((x) => NOTES_HINT.test(x.str))) for (const n of readKeyedNotes(t)) (index.notes ??= []).push({ ...n, sheetId: s.id });
+        return;
+      }
       const segs = (await access.segments(s)) ?? [];
       readSheetInto(index, s, t, segs);
     });
@@ -209,7 +222,10 @@ export function tagsOn(sheet: Sheet, texts: PageText[], index: DrawingIndex, she
   const own = [
     ...index.schedules.filter((s) => s.sheetId === sheet.id).map((s) => s.box),
     ...index.legends.filter((l) => l.sheetId === sheet.id).map((l) => [l.at[0] - 20, l.at[1] - 20, l.at[0] + 20, l.at[1] + 20] as [number, number, number, number]),
+    ...(index.notes ?? []).filter((n) => n.sheetId === sheet.id).map((n) => n.box),
   ];
+  // A code this sheet's own notes list (D1 in its DEMOLITION NOTES) is that note here, not a door or a type.
+  const noted = new Set((index.notes ?? []).filter((n) => n.sheetId === sheet.id).map((n) => norm(n.code)));
   const inOwn = (t: PageText) => own.some(([x0, y0, x1, y1]) => t.cx > x0 && t.cx < x1 && t.cy > y0 && t.cy < y1);
   const byName = new Map<string, Sheet>();
   for (const s of sheets) if (!s.superseded && /\d/.test(s.name)) byName.set(norm(s.name), s);
@@ -220,6 +236,7 @@ export function tagsOn(sheet: Sheet, texts: PageText[], index: DrawingIndex, she
     const str = t.str.trim();
     if (!str || str.length > 16 || inOwn(t)) continue;
     const k = norm(str);
+    if (noted.has(k)) continue;
     const e = dict.get(k);
     if (e) {
       // Equipment and structural marks (C, J1, BM1) on their own trade's sheets only: an A on a plan is a grid line.

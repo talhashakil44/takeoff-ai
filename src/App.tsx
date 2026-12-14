@@ -42,7 +42,7 @@ import { buildingOfDoc, buildingsOf, fileLabel, onBuilding, quantitySections, ty
 import { isHosted, saveFile } from './host';
 import { hasAiKey } from './ai/claude';
 import { RoomFinder } from './workers/rooms';
-import { FollowBar, LinksBar, TagCard, kindColor, linkTitle } from './components/LinksPanel';
+import { FollowBar, LinksBar, NOTE_COLOR, TagCard, kindColor, linkTitle } from './components/LinksPanel';
 import { DrawingMap } from './components/DrawingMap';
 import { ProjectMap } from './components/ProjectMap';
 import { SpecView, type SpecTarget } from './components/SpecView';
@@ -214,7 +214,7 @@ export function App() {
   const graphRef = useRef<{ graph: DrawingGraph; key: string } | null>(null);
   const graphBuilding = useRef(false);
   /** The last link followed: where it went, and which of its places is shown. */
-  const [trail, setTrail] = useState<{ label: string; to: Place[]; i: number; entry?: Entry } | null>(null);
+  const [trail, setTrail] = useState<{ label: string; to: Place[]; i: number; entry?: Entry; detail?: string } | null>(null);
   const [cardEntry, setCardEntry] = useState<Entry | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   /** The workspace shown: the drawings, the specification, or the map tying them together. */
@@ -2207,16 +2207,16 @@ export function App() {
   }
 
   /** Follows a link (or a search hit): to its one place, or to the first of its places, the rest a step away. */
-  function follow(to: Place[], label: string, entry?: Entry, fromBox?: Box) {
+  function follow(to: Place[], label: string, entry?: Entry, fromBox?: Box, detail?: string) {
     if (!to.length) return;
     const here = sheet ? { sheetId: sheet.id, box: fromBox ?? navHere.current?.box ?? ([0, 0, sheet.width, sheet.height] as Box) } : undefined;
-    setTrail({ label, to, i: 0, entry });
+    setTrail({ label, to, i: 0, entry, detail });
     goTo(to[0], here);
   }
 
   function followLink(l: Link) {
     const e = l.kind === 'tag' || l.kind === 'definition' ? graphByKey.get(l.node) : undefined;
-    follow(l.to, l.label, e, l.box);
+    follow(l.to, l.label, e, l.box, l.kind === 'note' ? l.detail : undefined);
   }
 
   function navigate(dir: 'back' | 'forward') {
@@ -3548,7 +3548,7 @@ export function App() {
           onTrace={(at, reach) => void traceAt(at, reach)}
           focus={focus}
           highlights={sheet ? hitsOn(sheet.id) : undefined}
-          links={sheetLinks.length ? { items: sheetLinks, title: (l) => linkTitle(l, graph!), color: (l) => (l.tagKind ? kindColor(l.tagKind) : l.kind === 'view' ? '#8a3fc6' : '#0071e3'), onFollow: followLink } : undefined}
+          links={sheetLinks.length ? { items: sheetLinks, title: (l) => linkTitle(l, graph!), color: (l) => (l.tagKind ? kindColor(l.tagKind) : l.kind === 'view' ? '#8a3fc6' : l.kind === 'note' || l.node.startsWith('note:') ? NOTE_COLOR : '#0071e3'), onFollow: followLink } : undefined}
           flash={flash && sheet && flash.sheetId === sheet.id ? flash : undefined}
         />
 
