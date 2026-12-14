@@ -4747,6 +4747,6 @@ function toolHint(tool: Tool, type: TakeoffType | null, sheet: Sheet | null): st
       return 'Draw the hole inside the selected area · Double-click or Return to finish · Hold still 2 s, then drag for a rectangle';
     case 'fill':
       if (type?.kind !== 'area') return 'Choose an area type on the left';
-      return 'Click inside a room · Shift-click the next space to join it';
+      return 'Click inside a room · Shift-click the next space to join it · Hold still 2 s, then drag for a rectangle';
   }
 }

@@ -6997,3 +6997,16 @@ button.link-button:hover {
   background: #7c5cff;
   color: #fff;
 }
+
+/* A press held for a rectangle: the ring fills over the hold, then the rectangle starts. */
+.hold-ring {
+  stroke-dashoffset: 1;
+  animation-name: hold-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes hold-fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
