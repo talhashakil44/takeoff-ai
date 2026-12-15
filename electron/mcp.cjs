@@ -7,7 +7,7 @@ const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { startServer, newToken } = require('./mcpServer.cjs');
+const { startServer, newToken, INSTRUCTIONS } = require('./mcpServer.cjs');
 
 const DEFAULT_PORT = 47821;
 const CALL_TIMEOUT_MS = 15 * 60 * 1000;
@@ -19,6 +19,9 @@ let nextCall = 1;
 const calls = new Map();
 
 const connectionFile = () => path.join(app.getPath('userData'), 'mcp.json');
+// The tool list as the window last registered it, so the stdio pipe can answer an AI app's
+// handshake while Takeoff AI is closed instead of opening it (electron/mcp-stdio.cjs).
+const toolsFile = () => path.join(app.getPath('userData'), 'mcp-tools.json');
 
 /** The .app bundle on a Mac, else the program itself: what the pipe opens when the app is closed. */
 function appPath() {
@@ -197,6 +200,10 @@ async function setupMcp(settings) {
   ipcMain.on('mcp:register', (_e, list) => {
     tools = Array.isArray(list) ? list : [];
     for (const w of waitingForTools.splice(0)) w(tools);
+    if (tools.length)
+      fs.writeFile(toolsFile(), JSON.stringify({ version: app.getVersion(), instructions: INSTRUCTIONS, tools: [...tools, RECORD_TOOL] }), { mode: 0o600 }).catch(
+        () => undefined,
+      );
   });
   ipcMain.on('mcp:result', (e, { callId, result, error }) => {
     const c = calls.get(callId);

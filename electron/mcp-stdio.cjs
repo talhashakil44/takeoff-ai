@@ -1,7 +1,11 @@
 // Takeoff AI for AI apps that start their MCP servers as a command (Claude Desktop, Codex,
 // most local-model apps). It is a pipe: each JSON-RPC line on stdin goes to the running
 // Takeoff AI app's MCP server, and its answer comes back on stdout. If Takeoff AI isn't open,
-// it is opened first. Run by the app's own binary as Node:
+// the handshake (initialize, tools/list, ping) is answered here from what the app saved last
+// time, and the app is opened only when the AI actually calls a tool. AI apps start their
+// servers whenever they launch or start a chat or scheduled task, so opening the app on the
+// handshake would open it many times a day without anyone asking. Run by the app's own
+// binary as Node:
 //
 //   ELECTRON_RUN_AS_NODE=1 "<Takeoff AI binary>" "<Resources>/mcp-stdio.cjs" --connection "<userData>/mcp.json"
 //
@@ -32,6 +36,7 @@ function defaultConnectionFile() {
 }
 
 const connectionFile = arg('--connection') || process.env.TAKEOFF_MCP_CONNECTION || defaultConnectionFile();
+const toolsFile = path.join(path.dirname(connectionFile), 'mcp-tools.json');
 const log = (...a) => process.stderr.write(`[takeoff-ai] ${a.join(' ')}\n`);
 
 function readConnection() {
@@ -68,6 +73,56 @@ function post(conn, body) {
     req.on('error', reject);
     req.end(data);
   });
+}
+
+/** What the app saved when its window last registered its tools: { tools, instructions, version }. */
+function readSaved() {
+  try {
+    const t = JSON.parse(fs.readFileSync(toolsFile, 'utf8'));
+    return t && Array.isArray(t.tools) ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+
+/**
+ * The answer to a message that doesn't need the app open, or undefined when it does
+ * (tools/call, anything unknown). Used only while Takeoff AI is closed.
+ */
+function answerWhileClosed(msg) {
+  const id = msg && msg.id;
+  if (id === undefined || id === null) return null; // a notification: nothing to say
+  const saved = readSaved();
+  switch (msg.method) {
+    case 'initialize': {
+      const asked = msg.params && msg.params.protocolVersion;
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
+          capabilities: { tools: { listChanged: false } },
+          serverInfo: { name: 'takeoff-ai', title: 'Takeoff AI', version: (saved && saved.version) || '0.0.0' },
+          instructions:
+            (saved && saved.instructions) || 'Takeoff AI is a construction quantity takeoff app on this computer. It opens when a tool is called.',
+        },
+      };
+    }
+    case 'ping':
+      return { jsonrpc: '2.0', id, result: {} };
+    case 'tools/list':
+      // Never opened since this was added: no saved list, so the AI sees no tools until the
+      // app has been opened once by hand.
+      return { jsonrpc: '2.0', id, result: { tools: (saved && saved.tools) || [] } };
+    case 'resources/list':
+      return { jsonrpc: '2.0', id, result: { resources: [] } };
+    case 'prompts/list':
+      return { jsonrpc: '2.0', id, result: { prompts: [] } };
+    default:
+      return undefined;
+  }
 }
 
 let launching = null;
@@ -127,6 +182,9 @@ async function forward(line) {
       return process.stdout.write(r.text.trim() + '\n');
     } catch (e) {
       if (e.code === 'ECONNREFUSED' && attempt === 0) {
+        const local = answerWhileClosed(msg);
+        if (local === null) return;
+        if (local !== undefined) return reply(local);
         conn = await launchAndWait();
         if (conn) continue;
         if (id !== undefined && id !== null)
