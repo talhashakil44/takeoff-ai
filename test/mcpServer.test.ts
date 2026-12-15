@@ -3,7 +3,6 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -151,15 +150,17 @@ describe('MCP stdio pipe', () => {
 
   it('answers an AI app starting up without opening Takeoff AI', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'mcp-'));
-    const marker = path.join(dir, 'opened');
-    const fakeApp = path.join(dir, 'fake-app.sh');
-    await writeFile(fakeApp, `#!/bin/sh\ntouch "${marker}"\n`, { mode: 0o755 });
+    // Node itself stands in for the app (exits at once, runs on every OS); the pipe logs
+    // "Opening Takeoff AI" to stderr whenever it starts it.
+    const fakeApp = process.execPath;
     // The app ran before (saved its tools) and is closed now: nothing listens on this port.
     await writeFile(path.join(dir, 'mcp.json'), JSON.stringify({ port: 1, token: TOKEN, app: fakeApp }));
     await writeFile(path.join(dir, 'mcp-tools.json'), JSON.stringify({ version: '9.9.9', instructions: 'saved', tools: [{ name: 'echo', inputSchema: { type: 'object' } }] }));
     const child = spawn(process.execPath, [path.resolve('electron/mcp-stdio.cjs'), '--connection', path.join(dir, 'mcp.json')], { stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '';
+    let err = '';
     child.stdout.on('data', (d) => (out += d));
+    child.stderr.on('data', (d) => (err += d));
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) + '\n');
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\n');
@@ -173,21 +174,19 @@ describe('MCP stdio pipe', () => {
     expect(init.serverInfo).toMatchObject({ name: 'takeoff-ai', version: '9.9.9' });
     expect(lines.find((l) => l.id === 2).result.tools.map((t: { name: string }) => t.name)).toEqual(['echo']);
     expect(lines.find((l) => l.id === 3).result).toEqual({});
-    await new Promise((r) => setTimeout(r, 300));
-    expect(existsSync(marker)).toBe(false);
+    expect(err).not.toMatch(/Opening Takeoff AI/);
   }, 20000);
 
   it('opens Takeoff AI when the AI calls a tool', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'mcp-'));
-    const marker = path.join(dir, 'opened');
-    const fakeApp = path.join(dir, 'fake-app.sh');
-    await writeFile(fakeApp, `#!/bin/sh\ntouch "${marker}"\n`, { mode: 0o755 });
-    await writeFile(path.join(dir, 'mcp.json'), JSON.stringify({ port: 1, token: TOKEN, app: fakeApp }));
+    await writeFile(path.join(dir, 'mcp.json'), JSON.stringify({ port: 1, token: TOKEN, app: process.execPath }));
     const child = spawn(process.execPath, [path.resolve('electron/mcp-stdio.cjs'), '--connection', path.join(dir, 'mcp.json')], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let err = '';
+    child.stderr.on('data', (d) => (err += d));
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'echo', arguments: {} } }) + '\n');
-    for (let i = 0; i < 40 && !existsSync(marker); i++) await new Promise((r) => setTimeout(r, 100));
+    for (let i = 0; i < 40 && !/Opening Takeoff AI/.test(err); i++) await new Promise((r) => setTimeout(r, 100));
     child.kill();
-    expect(existsSync(marker)).toBe(true);
+    expect(err).toMatch(/Opening Takeoff AI/);
   }, 20000);
 });
 
